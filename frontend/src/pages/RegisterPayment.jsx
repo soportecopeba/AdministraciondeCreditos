@@ -15,8 +15,6 @@ import { apiClient } from "../services/api";
 export const RegisterPayment = () => {
 
   const [diasAtrasados, setDiasAtrasados] = useState("");
-const [fileDocumento, setFileDocumento] = useState(null);
-const [filePersonas, setFilePersonas] = useState(null);
 
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -42,6 +40,7 @@ const [filePersonas, setFilePersonas] = useState(null);
   });
 
   const [errors, setErrors] = useState({});
+  const [observacionesGenerales, setObservacionesGenerales] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   /* ================================
@@ -102,6 +101,7 @@ const [filePersonas, setFilePersonas] = useState(null);
 
   };
 
+
   /* ================================
      Guardar cobro
   ================================= */
@@ -135,7 +135,7 @@ const [filePersonas, setFilePersonas] = useState(null);
     formDataToSend.append("tipo_gestion_id", formData.paymentType);
     formDataToSend.append(
       "observaciones_generales",
-      section3Data.observacionCobro || ""
+      observacionesGenerales || ""
     );
 
     // 📍 ubicación
@@ -183,10 +183,7 @@ const [filePersonas, setFilePersonas] = useState(null);
       console.log(pair[0], pair[1]);
     }
 
-    const response = await apiClient.post(
-      "/v1/cobros",
-      formDataToSend,
-      {
+    const response = await apiClient.post("/v1/cobros", formDataToSend,{
         headers: {
           "Content-Type": "multipart/form-data"
         }
@@ -297,6 +294,23 @@ const [filePersonas, setFilePersonas] = useState(null);
                     }))
                   }
                 />
+                </div>
+
+                {/* ========================
+                  OBSERVACIONES GENERALES (SIEMPRE)
+                ======================== */}
+
+                <div className="mt-4">
+                  <label className="block font-medium">
+                    Observaciones Generales
+                  </label>
+
+                  <textarea
+                    className="w-full p-3 border rounded mt-2"
+                    placeholder="Ingrese observaciones adicionales..."
+                    value={observacionesGenerales}
+                    onChange={(e) => setObservacionesGenerales(e.target.value)}
+                  />
                 </div>
 
               </Card>

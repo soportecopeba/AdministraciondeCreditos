@@ -1,14 +1,24 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
 exports.verifyToken = (req, res, next) => {
 
   const authHeader = req.headers['authorization'];
 
+  // 🔴 No viene header
   if (!authHeader) {
-    return res.status(401).json({ message: 'Token requerido' });
+    return res.status(401).json({
+      message: "Token requerido"
+    });
   }
 
-  const token = authHeader.split(' ')[1];
+  // 🔥 separar "Bearer TOKEN"
+  const token = authHeader.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).json({
+      message: "Token inválido"
+    });
+  }
 
   try {
 
@@ -19,7 +29,12 @@ exports.verifyToken = (req, res, next) => {
     next();
 
   } catch (error) {
-    return res.status(401).json({ message: 'Token inválido' });
-  }
 
+    console.error("ERROR TOKEN:", error.message);
+
+    return res.status(401).json({
+      message: "Token inválido o expirado"
+    });
+
+  }
 };

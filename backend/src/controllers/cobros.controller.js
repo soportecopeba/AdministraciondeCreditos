@@ -15,8 +15,9 @@ exports.createCobro = async (req, res) => {
     console.error("Error parseando ubicación:", error);
   }
 
-  const body = req.body || {};
 
+
+  const body = req.body || {};
   const codigo_credito = body.codigo_credito;
   const tipo_gestion_id = body.tipo_gestion_id;
   const observaciones_generales = body.observaciones_generales;
@@ -163,33 +164,33 @@ exports.createCobro = async (req, res) => {
             @dias_atrasados
           )
         `);
-
+        
+       const documentoPath = req.files?.documento?.[0]?.filename? `uploads/${req.files.documento[0].filename}`  : null;
+      const personasPath = req.files?.personas?.[0]?.filename? `uploads/${req.files.personas[0].filename}`: null;
       // 📸 DOCUMENTO
-      if (req.files?.documento) {
-        const documento = req.files.documento[0].filename;
-
+      if (documentoPath) {
         await db.request()
           .input("cobro_id", sql.Int, cobro_id)
-          .input("archivo", sql.VarChar, documento)
+          .input("tipo", sql.VarChar, "documento")
+          .input("archivo_url", sql.VarChar, documentoPath)
           .query(`
-            INSERT INTO evidencias (cobro_id, archivo)
-            VALUES (@cobro_id, @archivo)
+            INSERT INTO evidencias (cobro_id, tipo, archivo_url)
+            VALUES (@cobro_id, @tipo, @archivo_url)
           `);
       }
 
       // 📸 PERSONAS
-      if (req.files?.personas) {
-        const persona = req.files.personas[0].filename;
-
+      if (personasPath) {
         await db.request()
           .input("cobro_id", sql.Int, cobro_id)
-          .input("archivo", sql.VarChar, persona)
+          .input("tipo", sql.VarChar, "personas")
+          .input("archivo_url", sql.VarChar, personasPath)
           .query(`
-            INSERT INTO evidencias (cobro_id, archivo)
-            VALUES (@cobro_id, @archivo)
+            INSERT INTO evidencias (cobro_id, tipo, archivo_url)
+            VALUES (@cobro_id, @tipo, @archivo_url)
           `);
       }
-    }
+          }
 
     /* ===============================
        SECCION 3
