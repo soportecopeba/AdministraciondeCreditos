@@ -32,7 +32,11 @@ export const GPS_CONFIG = {
   maximumAge: 0,
 };
 
-export const MAX_GPS_ACCURACY = 20; // 100 metros, ajusta según tus necesidades
+
+
+
+
+export const MAX_GPS_ACCURACY = 500; // 100 metros, ajusta según tus necesidades
 export const DEMO_USERS = [
   { username: 'asesor1', password: 'demo123', name: 'Juan Pérez' },
   { username: 'asesor2', password: 'demo123', name: 'María González' },

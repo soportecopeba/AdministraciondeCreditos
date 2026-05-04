@@ -1,0 +1,18 @@
+const express = require("express");
+const router = express.Router();
+const multer = require("multer");
+
+const { verifyToken } = require("../../middlewares/auth.middleware");
+const ubicacionesController = require("../../controllers/ubicaciones.controller");
+
+const upload = multer({ dest: "uploads/" });
+
+// ✅ SOLO UNA RUTA, BIEN DEFINIDA
+router.post(
+  "/",
+  verifyToken,
+  upload.single("foto"),
+  ubicacionesController.createUbicacion
+);
+
+module.exports = router;

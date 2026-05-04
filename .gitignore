@@ -1,0 +1,28 @@
+# =====================
+# GLOBAL
+# =====================
+node_modules/
+.env
+
+# uploads (imagenes)
+backend/uploads/
+frontend/uploads/
+
+# logs
+logs/
+*.log
+
+# build
+dist/
+build/
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+
+# otros
+*.local

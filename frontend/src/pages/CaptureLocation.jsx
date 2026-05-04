@@ -10,6 +10,15 @@ import { LOCATION_TYPES, MAX_GPS_ACCURACY } from "../utils/constants";
 import { useAuth } from "../hooks/useAuth";
 import { apiClient } from "../services/api";
 
+
+const GARANTIA_OPTIONS = [
+  { label: "Garantía 1", value: 1 },
+  { label: "Garantía 2", value: 2 },
+  { label: "Garantía 3", value: 3 },
+  { label: "Garantía 4", value: 4 },
+  { label: "Personalizada", value: "custom" }
+];
+
 export const CaptureLocation = () => {
 
   const navigate = useNavigate();
@@ -17,11 +26,14 @@ export const CaptureLocation = () => {
 
   const { location, loading: gpsLoading, error: gpsError, getCurrentLocation } = useGeolocation();
 
-  const [formData, setFormData] = useState({
-    creditCode: "",
-    type: "",
-    photo: null
-  });
+ const [formData, setFormData] = useState({
+  creditCode: "",
+  type: "",
+  numeroReferencia: "",
+  numeroReferenciaCustom: "",
+  observaciones: "",
+  photo: null
+});
 
   const [photoPreview, setPhotoPreview] = useState(null);
   const [errors, setErrors] = useState({});
@@ -130,58 +142,68 @@ export const CaptureLocation = () => {
   /* ===============================
      Guardar registro
   =============================== */
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  const handleSubmit = async (e) => {
+  if (!validateForm()) return;
 
-    e.preventDefault();
+  setIsSubmitting(true);
 
-    if (!validateForm()) return;
+  try {
 
-    setIsSubmitting(true);
+    const numeroFinal =
+      formData.numeroReferencia === "custom"
+        ? formData.numeroReferenciaCustom
+        : formData.numeroReferencia;
 
-    try {
+    const formDataToSend = new FormData();
 
-      const payload = {
+    formDataToSend.append("codigo_credito", formData.creditCode);
+    formDataToSend.append("tipo_ubicacion", formData.type);
+    formDataToSend.append("numero_referencia", numeroFinal || 1);
+    formDataToSend.append("observaciones", formData.observaciones || "");
 
-        codigo_credito: formData.creditCode,
+    formDataToSend.append(
+      "ubicacion",
+      JSON.stringify({
+        latitud: location.latitude,
+        longitud: location.longitude,
+        precision: location.accuracy
+      })
+    );
 
-        tipo_gestion_id: formData.type,
+    formDataToSend.append("foto", formData.photo);
 
-        observaciones_generales: "Ubicación registrada desde aplicación móvil",
-
-        foto: photoPreview,
-
-        ubicacion: {
-          latitud: location.latitude,
-          longitud: location.longitude,
-          precision: location.accuracy
-        }
-
-      };
-
-      const response = await apiClient.post("/v1/cobros", payload);
-
-      console.log("Registro guardado:", response);
-
-      setShowSuccess(true);
-
-      setTimeout(() => {
-        navigate("/history");
-      }, 2000);
-
-    } catch (error) {
-
-      console.error("Error guardando ubicación:", error);
-
-      setErrors({
-        api: "No fue posible guardar la ubicación. Intente nuevamente."
-      });
-
+    console.log("=== FORM DATA UBICACION ===");
+    for (let pair of formDataToSend.entries()) {
+      console.log(pair[0], pair[1]);
     }
 
-    setIsSubmitting(false);
+    const response = await apiClient.post(
+      "/v1/ubicaciones",
+      formDataToSend
+    );
 
-  };
+    console.log("Registro guardado:", response);
+
+    setShowSuccess(true);
+
+    setTimeout(() => {
+      navigate("/history");
+    }, 2000);
+
+  } catch (error) {
+
+    console.error("Error guardando ubicación:", error);
+
+    setErrors({
+      api: "No fue posible guardar la ubicación."
+    });
+
+  }
+
+  setIsSubmitting(false);
+};
 
   return (
 
@@ -237,6 +259,28 @@ export const CaptureLocation = () => {
               required
             />
 
+              {/* Tipo de Garantía */}
+            {formData.type === "garantia" && (
+              <Select
+                label="Tipo de Garantía"
+                name="numeroReferencia"
+                value={formData.numeroReferencia}
+                onChange={handleChange}
+                options={GARANTIA_OPTIONS}
+                placeholder="Seleccione la garantía"
+              />
+            )}
+
+            {formData.numeroReferencia === "custom" && (
+              <Input
+                label="Número de Garantía"
+                name="numeroReferenciaCustom"
+                value={formData.numeroReferenciaCustom}
+                onChange={handleChange}
+                placeholder="Ej: 5"
+              />
+            )}
+
             {/* FOTO */}
 
             <div className="mb-6">
@@ -271,6 +315,15 @@ export const CaptureLocation = () => {
               )}
 
             </div>
+
+              {/* Observaciones Generales */}
+            <Input
+              label="Observaciones Generales (Opcional)"
+              name="observaciones"
+              value={formData.observaciones}
+              onChange={handleChange}
+              placeholder="Ingrese comentarios adicionales..."
+            />
 
             {/* GPS */}
 
