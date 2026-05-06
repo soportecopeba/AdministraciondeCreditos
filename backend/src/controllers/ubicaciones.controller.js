@@ -76,3 +76,46 @@ exports.createUbicacion = async (req, res) => {
   }
 
 };
+
+
+// =========================
+// OBTENER UBICACIONES
+// =========================
+exports.getUbicaciones = async (req, res) => {
+
+  try {
+
+    const db = await pool;
+
+    const result = await db.request().query(`
+      SELECT
+        u.id,
+        u.codigo_credito,
+        u.tipo_ubicacion,
+        u.latitud,
+        u.longitud,
+        u.precision,
+        u.foto_url,
+        u.fecha_registro,
+        u.numero_referencia,
+        u.observaciones,
+        us.username
+      FROM ubicaciones_referencia u
+      LEFT JOIN usuarios us
+        ON u.usuario_id = us.id
+      ORDER BY u.fecha_registro DESC
+    `);
+
+    res.json(result.recordset);
+
+  } catch (error) {
+
+    console.error("ERROR OBTENIENDO UBICACIONES:", error);
+
+    res.status(500).json({
+      message: "Error obteniendo ubicaciones"
+    });
+
+  }
+
+};

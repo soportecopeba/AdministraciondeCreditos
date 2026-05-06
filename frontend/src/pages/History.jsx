@@ -13,6 +13,7 @@ export const History = () => {
 
   const [records, setRecords] = useState([]);
   const [filteredRecords, setFilteredRecords] = useState([]);
+  const [filteredUbicaciones, setFilteredUbicaciones] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -21,21 +22,42 @@ export const History = () => {
   const [userFilter, setUserFilter] = useState("");
 
   const [users, setUsers] = useState([]);
+  const [activeTab, setActiveTab] = useState("cobros");
+  const [ubicaciones, setUbicaciones] = useState([]);
+ 
 
-  /* =========================
-     Cargar historial
-  ========================= */
+// =========================
+// CARGAR UBICACIONES
+// =========================
+const loadUbicaciones = async () => {
+  try {
+    const response = await apiClient.get("/v1/ubicaciones");
+    const data = response.data || response || [];
 
-  const loadHistory = async () => {
+    setUbicaciones(data);
+    setFilteredUbicaciones(data);
+
+     console.log("UBICACIONES:", data); // 👈 AGREGA ESTO
+
+  } catch (err) {
+    console.error("Error cargando ubicaciones", err);
+    setUbicaciones([]);
+  }
+};
+
+// =========================
+// CARGAR COBROS
+// =========================
+const loadHistory = async () => {
   try {
     setError("");
+
     const response = await apiClient.get("/v1/cobros");
     const data = response.data || response || [];
 
     setRecords([...data]);
     setFilteredRecords([...data]);
 
-    // ✅ Extraer usuarios únicos de los registros
     const uniqueUsers = [...new Set(data.map(r => r.username).filter(Boolean))];
     setUsers(uniqueUsers);
 
@@ -49,9 +71,21 @@ export const History = () => {
   }
 };
 
-  useEffect(() => {
+
+useEffect(() => {
+  loadHistory();
+}, []);
+
+
+ useEffect(() => {
+
+  if (activeTab === "cobros") {
     loadHistory();
-  }, []);
+  } else {
+    loadUbicaciones();
+  }
+
+}, [activeTab]);
 
   /* =========================
      Filtros
@@ -89,6 +123,48 @@ export const History = () => {
 
 }, [search, userFilter, records]);
 
+
+useEffect(() => {
+
+  if (!ubicaciones || ubicaciones.length === 0) {
+    setFilteredUbicaciones([]);
+    return;
+  }
+
+  let filtered = [...ubicaciones];
+
+  // BUSCADOR
+  if (search && search.trim() !== "") {
+
+    const term = search.toLowerCase();
+
+    filtered = filtered.filter(item =>
+      (item.codigo_credito || "")
+        .toLowerCase()
+        .includes(term) ||
+
+      (item.tipo_ubicacion || "")
+        .toLowerCase()
+        .includes(term) ||
+
+      (item.observaciones || "")
+        .toLowerCase()
+        .includes(term)
+    );
+  }
+
+  // FILTRO USUARIO
+  if (userFilter && userFilter !== "") {
+
+    filtered = filtered.filter(item =>
+      item.username === userFilter
+    );
+  }
+
+  setFilteredUbicaciones(filtered);
+
+}, [search, userFilter, ubicaciones]);
+
   return (
 
     <div className="min-h-screen bg-gray-50">
@@ -105,6 +181,31 @@ export const History = () => {
               Historial de Registros
             </h2>
 
+            <div className="flex space-x-4 mt-4 border-b">
+
+              <button
+                onClick={() => setActiveTab("cobros")}
+                className={`px-4 py-2 ${
+                  activeTab === "cobros"
+                    ? "border-b-2 border-blue-600 font-semibold text-blue-600"
+                    : "text-gray-500"
+                }`}
+              >
+                Cobros
+              </button>
+
+              <button
+                onClick={() => setActiveTab("ubicaciones")}
+                className={`px-4 py-2 ${
+                  activeTab === "ubicaciones"
+                    ? "border-b-2 border-blue-600 font-semibold text-blue-600"
+                    : "text-gray-500"
+                }`}
+              >
+                Ubicaciones
+              </button>
+
+              </div>
             <Button
               variant="outline"
               onClick={() => navigate("/dashboard")}
@@ -139,7 +240,6 @@ export const History = () => {
             />
 
           </div>
-
           {/* =========================
              ESTADOS
           ========================= */}
@@ -227,75 +327,157 @@ export const History = () => {
              TABLA (PC)
           ========================= */}
 
+          {activeTab === "cobros" && (
+            <div className="hidden md:block overflow-x-auto">
+
+              <table className="w-full border border-gray-200 rounded-lg">
+
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="p-3 text-left">Crédito</th>
+                    <th className="p-3 text-left">Gestión</th>
+                    <th className="p-3 text-left">Usuario</th>
+                    <th className="p-3 text-left">Latitud</th>
+                    <th className="p-3 text-left">Longitud</th>
+                    <th className="p-3 text-left">Fecha</th>
+                    <th className="p-3 text-left">Mapa</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {filteredRecords.map((item) => (
+                    <tr key={item.id} className="border-t hover:bg-gray-50">
+
+                      <td className="p-3">{item.codigo_credito}</td>
+                      <td className="p-3">{item.gestion}</td>
+                      <td className="p-3">{item.username}</td>
+                      <td className="p-3">{item.latitud}</td>
+                      <td className="p-3">{item.longitud}</td>
+
+                      <td className="p-3">
+                        {item.fecha_registro
+                          ? new Date(item.fecha_registro).toLocaleString()
+                          : "Sin fecha"}
+                      </td>
+
+                      <td className="p-3">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() =>
+                            window.open(
+                              `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
+                              "_blank"
+                            )
+                          }
+                        >
+                          Ver mapa
+                        </Button>
+                      </td>
+
+                    </tr>
+                  ))}
+                </tbody>
+
+              </table>
+
+            </div>
+          )}
+            
+          {activeTab === "ubicaciones" && (
           <div className="hidden md:block overflow-x-auto">
 
             <table className="w-full border border-gray-200 rounded-lg">
 
               <thead className="bg-gray-100">
-
                 <tr>
-
                   <th className="p-3 text-left">Crédito</th>
-                  <th className="p-3 text-left">Gestión</th>
+                  <th className="p-3 text-left">Tipo</th>
                   <th className="p-3 text-left">Usuario</th>
-                  <th className="p-3 text-left">Latitud</th>
-                  <th className="p-3 text-left">Longitud</th>
+                  <th className="p-3 text-left">Observaciones</th>
+                  <th className="p-3 text-left">Evidencias</th>
                   <th className="p-3 text-left">Fecha</th>
                   <th className="p-3 text-left">Mapa</th>
-
                 </tr>
-
               </thead>
 
-              <tbody>
+      <tbody>
+        {filteredUbicaciones.length === 0 ? (
+          <tr>
+            <td colSpan="6" className="p-4 text-center text-gray-500">
+              No hay ubicaciones registradas
+            </td>
+          </tr>
+        ) : (
+          filteredUbicaciones.map((item) => (
+            <tr key={item.id} className="border-t hover:bg-gray-50">
 
-                {filteredRecords.map((item) => (
+              <td className="p-3">{item.codigo_credito}</td>
+              <td className="p-3">{item.tipo_ubicacion}</td>
 
-                  <tr key={item.id} className="border-t hover:bg-gray-50">
+              <td className="p-3">
+                {item.username || "Sin usuario"}
+              </td>
 
-                    <td className="p-3">{item.codigo_credito}</td>
+              <td className="p-3">
+                {item.observaciones || "Sin observaciones"}
+              </td>
 
-                    <td className="p-3">{item.gestion}</td>
+             <td className="p-3">
 
-                    <td className="p-3">{item.username}</td>
+              {item.foto_url ? (
 
-                    <td className="p-3">{item.latitud}</td>
+                <img
+                  src={`http://localhost:4000/uploads/${item.foto_url}`}
+                  alt="Evidencia"
+                  className="w-20 h-20 object-cover rounded cursor-pointer border"
+                  onClick={() =>
+                    window.open(
+                      `http://localhost:4000/uploads/${item.foto_url}`,
+                      "_blank"
+                    )
+                  }
+                />
 
-                    <td className="p-3">{item.longitud}</td>
+              ) : (
 
-                    <td className="p-3">
-                      {item.fecha_registro
-                        ? new Date(item.fecha_registro).toLocaleString()
-                        : "Sin fecha"}
-                    </td>
+                <span className="text-gray-400">
+                  Sin imagen
+                </span>
 
-                    <td className="p-3">
+              )}
 
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          window.open(
-                            `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
-                            "_blank"
-                          )
-                        }
-                      >
-                        Ver mapa
-                      </Button>
+            </td>
 
-                    </td>
+              <td className="p-3">
+                {item.fecha_registro
+                  ? new Date(item.fecha_registro).toLocaleString()
+                  : "Sin fecha"}
+              </td>
+              <td className="p-3">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    window.open(
+                      `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
+                      "_blank"
+                    )
+                  }
+                >
+                  Ver mapa
+                </Button>
+              </td>
 
-                  </tr>
+            </tr>
+          ))
+        )}
+      </tbody>
 
-                ))}
+    </table>
 
-              </tbody>
-
-            </table>
-
-          </div>
-
+  </div>
+)}
         </Card>
 
       </div>
