@@ -15,5 +15,10 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", apiRoutes);
 app.use("/api/v1/ubicaciones", require("./routes/v1/ubicaciones.routes"));
+app.use("/api/v1/cobros", require("./routes/v1/cobros.routes"));
+
+app.get("/", (req, res) => {
+  res.json({ message: "Bienvenido a la API de Cobros " });
+});
 
 module.exports = app;
