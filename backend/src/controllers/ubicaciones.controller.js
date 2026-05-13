@@ -1,4 +1,8 @@
-const { pool, sql } = require("../config/db");
+const pool = require("../config/db");
+
+// =========================
+// CREAR UBICACION
+// =========================
 exports.createUbicacion = async (req, res) => {
 
   console.log("BODY:", req.body);
@@ -16,63 +20,57 @@ exports.createUbicacion = async (req, res) => {
     let ubicacion = null;
 
     try {
+
       ubicacion = req.body.ubicacion
         ? JSON.parse(req.body.ubicacion)
         : null;
+
     } catch (error) {
+
       console.error("Error parseando ubicación:", error);
+
     }
 
-    const fotoPath = req.file?.filename || null;
+    const fotoPath = req.file? `/uploads/${req.file.filename}`: null;
 
-    const db = await pool;
-
-    await db.request()
-      .input("codigo_credito", sql.VarChar, codigo_credito)
-      .input("usuario_id", sql.Int, req.user.id)
-      .input("tipo_ubicacion", sql.VarChar, tipo_ubicacion)
-      .input("numero_referencia", sql.Int, numero_referencia || 1)
-      .input("latitud", sql.Decimal(10,7), ubicacion?.latitud || null)
-      .input("longitud", sql.Decimal(10,7), ubicacion?.longitud || null)
-      .input("precision", sql.Float, ubicacion?.precision || null)
-      .input("foto_url", sql.VarChar, fotoPath)
-      .input(
-        "observaciones",
-        sql.VarChar,
-        observaciones !== undefined ? observaciones : null
+    await pool.query(`
+      INSERT INTO ubicaciones_referencia (
+        codigo_credito,
+        usuario_id,
+        tipo_ubicacion,
+        numero_referencia,
+        latitud,
+        longitud,
+        precision_valor,
+        foto_url,
+        observaciones,
+        fecha_registro
       )
-      .query(`
-        INSERT INTO ubicaciones_referencia (
-          codigo_credito,
-          usuario_id,
-          tipo_ubicacion,
-          numero_referencia,
-          latitud,
-          longitud,
-          precision,
-          foto_url,
-          observaciones,
-          fecha_registro
-        )
-        VALUES (
-          @codigo_credito,
-          @usuario_id,
-          @tipo_ubicacion,
-          @numero_referencia,
-          @latitud,
-          @longitud,
-          @precision,
-          @foto_url,
-          @observaciones,
-          GETDATE()
-        )
-      `);
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+    `, [
+      codigo_credito,
+      req.user.id,
+      tipo_ubicacion,
+      numero_referencia || 1,
+      ubicacion?.latitud || null,
+      ubicacion?.longitud || null,
+      ubicacion?.precision || null,
+      fotoPath,
+      observaciones || null
+    ]);
 
-    res.json({ message: "Ubicación guardada correctamente" });
+    res.json({
+      message: "Ubicación guardada correctamente"
+    });
 
   } catch (error) {
+
     console.error("ERROR UBICACION:", error);
-    res.status(500).json({ message: "Error guardando ubicación" });
+
+    res.status(500).json({
+      message: "Error guardando ubicación"
+    });
+
   }
 
 };
@@ -85,16 +83,14 @@ exports.getUbicaciones = async (req, res) => {
 
   try {
 
-    const db = await pool;
-
-    const result = await db.request().query(`
+    const [rows] = await pool.query(`
       SELECT
         u.id,
         u.codigo_credito,
         u.tipo_ubicacion,
         u.latitud,
         u.longitud,
-        u.precision,
+        u.precision_valor,
         u.foto_url,
         u.fecha_registro,
         u.numero_referencia,
@@ -106,7 +102,7 @@ exports.getUbicaciones = async (req, res) => {
       ORDER BY u.fecha_registro DESC
     `);
 
-    res.json(result.recordset);
+    res.json(rows);
 
   } catch (error) {
 

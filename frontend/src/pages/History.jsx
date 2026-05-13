@@ -400,7 +400,6 @@ useEffect(() => {
                   <th className="p-3 text-left">Mapa</th>
                 </tr>
               </thead>
-
       <tbody>
         {filteredUbicaciones.length === 0 ? (
           <tr>
@@ -428,12 +427,12 @@ useEffect(() => {
               {item.foto_url ? (
 
                 <img
-                  src={`http://localhost:4000/uploads/${item.foto_url}`}
+                  src={`http://localhost:4000${item.foto_url}`}
                   alt="Evidencia"
                   className="w-20 h-20 object-cover rounded cursor-pointer border"
                   onClick={() =>
                     window.open(
-                      `http://localhost:4000/uploads/${item.foto_url}`,
+                      `http://localhost:4000${item.foto_url}`,
                       "_blank"
                     )
                   }
