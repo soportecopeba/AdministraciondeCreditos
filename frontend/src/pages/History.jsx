@@ -7,6 +7,8 @@ import { Input } from "../components/Input";
 import { Select } from "../components/Select";
 import { apiClient } from "../services/api";
 
+const BACKEND_URL =import.meta.env.VITE_API_BASE_URL?.replace("/api", "");
+
 export const History = () => {
 
   const navigate = useNavigate();
@@ -427,12 +429,12 @@ useEffect(() => {
               {item.foto_url ? (
 
                 <img
-                  src={`http://localhost:4000${item.foto_url}`}
+                  src={`${BACKEND_URL}${item.foto_url}`}
                   alt="Evidencia"
                   className="w-20 h-20 object-cover rounded cursor-pointer border"
                   onClick={() =>
-                    window.open(
-                      `http://localhost:4000${item.foto_url}`,
+                   window.open(
+                      `${BACKEND_URL}${item.foto_url}`,
                       "_blank"
                     )
                   }
