@@ -72,14 +72,8 @@ const handleSubmit = async (e) => {
       // guardar usuario
       localStorage.setItem("user", JSON.stringify(response.user));
 
-      // actualizar contexto
-      //login(response.user);
-        localStorage.setItem("token", response.token);
-        localStorage.setItem("user", JSON.stringify(response.user));
-
         navigate("/dashboard");
-      // redirigir
-      navigate("/dashboard");
+      // redirigir a dashboard
 
     } catch (error) {
 
@@ -87,8 +81,9 @@ const handleSubmit = async (e) => {
       setLoginError("Usuario o contraseña incorrectos");
 
     }
-
-    setLoading(false);
+    finally {
+        setLoading(false);
+      }
 
   };
 

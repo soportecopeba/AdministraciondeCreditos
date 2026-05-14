@@ -1,5 +1,21 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+const handleUnauthorized = (response) => {
+
+  if (response.status === 401) {
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    if (window.location.pathname !== "/login") {
+
+      window.location.href = "/login";
+
+    }
+
+  }
+
+};
 
 export const apiClient = {
 
@@ -13,6 +29,8 @@ export const apiClient = {
         "Authorization": `Bearer ${token}`
       }
     });
+
+    handleUnauthorized(response);
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -42,6 +60,8 @@ async post(endpoint, data) {
     headers,
     body: data instanceof FormData ? data : JSON.stringify(data)
   });
+    handleUnauthorized(response);
+
 
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
@@ -62,6 +82,8 @@ async post(endpoint, data) {
       },
       body: JSON.stringify(data)
     });
+    
+    handleUnauthorized(response);
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -80,6 +102,7 @@ async post(endpoint, data) {
         "Authorization": `Bearer ${token}`
       }
     });
+      handleUnauthorized(response);
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
