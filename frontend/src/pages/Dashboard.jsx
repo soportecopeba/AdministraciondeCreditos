@@ -71,7 +71,7 @@ export const Dashboard = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-gray-900">
-            Bienvenido, {user?.username} Fercho
+            Bienvenido, {user?.nombre_completo}
           </h2>
           <p className="text-gray-600 mt-1">
             Selecciona una opción para comenzar
@@ -101,7 +101,7 @@ export const Dashboard = () => {
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Sesión Activa</h3>
               <p className="text-gray-600 text-sm mt-1">
-                Usuario: {user?.username} Fercho
+                Usuario: {user?.username}
               </p>
             </div>
             <button

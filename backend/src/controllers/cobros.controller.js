@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const registrarAuditoria = require("../utils/auditoria");
 
 exports.createCobro = async (req, res) => {
 
@@ -199,6 +200,17 @@ exports.createCobro = async (req, res) => {
       );
     }
 
+    await registrarAuditoria(
+
+      usuario_id,
+
+      "REGISTRO_COBRO",
+
+      `Registro cobro crédito ${codigo_credito}`,
+
+      req.ip
+
+    );
     res.status(201).json({
       message: 'Cobro registrado correctamente',
       cobro_id
@@ -212,7 +224,9 @@ exports.createCobro = async (req, res) => {
       message: 'Error al registrar cobro'
     });
   }
+
 };
+
 
 exports.getCobros = async (req, res) => {
   try {

@@ -1,5 +1,5 @@
 const pool = require("../config/db");
-
+const registrarAuditoria = require("../utils/auditoria");
 // =========================
 // CREAR UBICACION
 // =========================
@@ -58,6 +58,18 @@ exports.createUbicacion = async (req, res) => {
       fotoPath,
       observaciones || null
     ]);
+     
+   await registrarAuditoria(
+
+      req.user.id,
+
+      "REGISTRO_UBICACION",
+
+      `Registro ubicación crédito ${codigo_credito}`,
+
+      req.ip
+
+    );
 
     res.json({
       message: "Ubicación guardada correctamente"
@@ -74,6 +86,8 @@ exports.createUbicacion = async (req, res) => {
   }
 
 };
+
+
 
 
 // =========================

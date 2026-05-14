@@ -1,6 +1,7 @@
 const pool = require("../config/db");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const registrarAuditoria = require("../utils/auditoria");
 
 exports.login = async (req, res) => {
 
@@ -52,6 +53,7 @@ exports.login = async (req, res) => {
     }
 
     const token = jwt.sign(
+
       {
         id: user.id,
         username: user.username,
@@ -60,6 +62,18 @@ exports.login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: "30m" }
     );
+
+     await registrarAuditoria(
+
+          user.id,
+
+          "LOGIN",
+
+          `Inicio sesión usuario ${user.username}`,
+
+          req.ip
+
+     );
 
     res.json({
       token,

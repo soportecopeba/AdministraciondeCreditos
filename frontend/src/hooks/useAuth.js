@@ -1,12 +1,31 @@
-import { useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import { useEffect, useState } from "react";
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
 
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  const [user, setUser] = useState(null);
 
-  return context;
+  useEffect(() => {
+
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser) {
+
+      setUser(JSON.parse(storedUser));
+
+    }
+
+  }, []);
+
+  const logout = () => {
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+  };
+
+  return {
+    user,
+    logout
+  };
+
 };
