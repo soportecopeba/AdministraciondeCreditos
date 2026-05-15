@@ -1,23 +1,31 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { validateLoginForm } from '../utils/validators';
-import { Button } from '../components/Button';
-import { Input } from '../components/Input';
-import { apiClient } from '../services/api';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { validateLoginForm } from "../utils/validators";
+import { apiClient } from "../services/api";
+
+import {
+  FaUser,
+  FaLock,
+  FaEye,
+  FaEyeSlash,
+  FaShieldAlt
+} from "react-icons/fa";
+
+import logo from "../assets/logo.png";
 
 export const Login = () => {
 
   const navigate = useNavigate();
-  const { login } = useAuth();
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState({
-    username: '',
-    password: '',
+    username: "",
+    password: "",
   });
 
   const [errors, setErrors] = useState({});
-  const [loginError, setLoginError] = useState('');
+  const [loginError, setLoginError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -32,19 +40,18 @@ export const Login = () => {
     if (errors[name]) {
       setErrors((prev) => ({
         ...prev,
-        [name]: '',
+        [name]: "",
       }));
     }
 
     if (loginError) {
-      setLoginError('');
+      setLoginError("");
     }
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
 
-  console.log("BOTON LOGIN PRESIONADO");
+    e.preventDefault();
 
     const validation = validateLoginForm(
       formData.username,
@@ -57,81 +64,145 @@ const handleSubmit = async (e) => {
     }
 
     setLoading(true);
-    setLoginError('');
+    setLoginError("");
 
     try {
 
-      const response = await apiClient.post('/v1/auth/login', {
+      const response = await apiClient.post("/v1/auth/login", {
         username: formData.username,
         password: formData.password
       });
 
-
-      // guardar token
       localStorage.setItem("token", response.token);
-
-      // guardar usuario
       localStorage.setItem("user", JSON.stringify(response.user));
 
-        navigate("/dashboard");
-      // redirigir a dashboard
+      navigate("/dashboard");
 
     } catch (error) {
 
       console.error(error);
+
       setLoginError("Usuario o contraseña incorrectos");
 
+    } finally {
+
+      setLoading(false);
+
     }
-    finally {
-        setLoading(false);
-      }
 
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-primary-100 flex items-center justify-center p-4">
 
-      <div className="bg-white rounded-lg shadow-xl p-8 w-full max-w-md">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-green-100 flex items-center justify-center p-4">
 
-        <div className="text-center mb-8">
+      <div className="w-full max-w-md bg-white rounded-[35px] shadow-2xl p-8 relative overflow-hidden">
 
-          <h1 className="text-3xl font-bold text-gray-900">
+        {/* Fondo decorativo */}
+        <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-r from-green-100 to-green-200 opacity-40 rounded-t-[100px]" />
+
+        {/* Logo */}
+        <div className="flex justify-center mb-6 relative z-10">
+
+          <img
+            src={logo}
+            alt="COPEBA"
+            className="w-72 object-contain"
+          />
+
+        </div>
+
+        {/* Título */}
+        <div className="text-center mb-8 relative z-10">
+
+          <h1 className="text-2xl font-bold text-[#0B2250]">
             Sistema de Cobros
           </h1>
 
-          <p className="text-gray-600 mt-2">
+          <p className="text-gray-600 mt-2 text-lg">
             Cooperativa COPEBA R.L.
           </p>
 
         </div>
 
-        <form onSubmit={handleSubmit}>
+        {/* Formulario */}
+        <form onSubmit={handleSubmit} className="relative z-10">
 
-          <Input
-            label="Usuario"
-            type="text"
-            name="username"
-            value={formData.username}
-            onChange={handleChange}
-            placeholder="Ingrese su usuario"
-            error={errors.username}
-            required
-          />
+          {/* Usuario */}
+          <div className="mb-5">
 
-          <Input
-            label="Contraseña"
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Ingrese su contraseña"
-            error={errors.password}
-            required
-          />
+            <label className="block text-gray-700 font-semibold mb-2">
+              Usuario
+            </label>
 
+            <div className="flex items-center border border-gray-200 rounded-2xl px-4 py-4 shadow-sm focus-within:ring-2 focus-within:ring-green-500">
+
+              <FaUser className="text-green-600 text-xl mr-3" />
+
+              <input
+                type="text"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                placeholder="Ingrese su usuario"
+                className="w-full outline-none text-lg"
+              />
+
+            </div>
+
+            {errors.username && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.username}
+              </p>
+            )}
+
+          </div>
+
+          {/* Password */}
+          <div className="mb-5">
+
+            <label className="block text-gray-700 font-semibold mb-2">
+              Contraseña
+            </label>
+
+            <div className="flex items-center border border-gray-200 rounded-2xl px-4 py-4 shadow-sm focus-within:ring-2 focus-within:ring-green-500">
+
+              <FaLock className="text-green-600 text-xl mr-3" />
+
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Ingrese su contraseña"
+                className="w-full outline-none text-lg"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? (
+                  <FaEyeSlash className="text-gray-500 text-xl" />
+                ) : (
+                  <FaEye className="text-gray-500 text-xl" />
+                )}
+              </button>
+
+            </div>
+
+            {errors.password && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.password}
+              </p>
+            )}
+
+          </div>
+
+          {/* Error */}
           {loginError && (
 
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+            <div className="mb-5 p-4 bg-red-100 border border-red-300 text-red-700 rounded-2xl">
 
               {loginError}
 
@@ -139,17 +210,35 @@ const handleSubmit = async (e) => {
 
           )}
 
-          <Button type="submit" fullWidth disabled={loading}>
+          {/* Botón */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-all duration-300 text-xl"
+          >
 
-            {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+            {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
 
-          </Button>
+          </button>
 
         </form>
+
+        {/* Footer */}
+        <div className="flex justify-between items-center mt-8 text-sm text-green-800 relative z-10">
+
+          <div className="flex items-center gap-2">
+            <FaShieldAlt />
+            <span>Conexión segura</span>
+          </div>
+
+          <span>Versión 1.0.0</span>
+
+        </div>
 
       </div>
 
     </div>
+
   );
 
 };
