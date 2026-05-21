@@ -9,7 +9,7 @@ const ubicacionesController = require("../../controllers/ubicaciones.controller"
 const upload = multer({ dest: "uploads/" });
 
 // ✅ SOLO UNA RUTA, BIEN DEFINIDA
-router.post("/",verifyToken, upload.single("foto"), ubicacionesController.createUbicacion);
+router.post("/", verifyToken, upload.fields([{ name: "foto1", maxCount: 1 },{ name: "foto2", maxCount: 1 }]),ubicacionesController.createUbicacion);
 router.get("/",verifyToken, ubicacionesController.getUbicaciones);
 
 module.exports = router;

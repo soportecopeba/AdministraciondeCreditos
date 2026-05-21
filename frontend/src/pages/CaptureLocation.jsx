@@ -12,11 +12,14 @@ import { apiClient } from "../services/api";
 
 
 const GARANTIA_OPTIONS = [
-  { label: "Garantía 1", value: 1 },
-  { label: "Garantía 2", value: 2 },
-  { label: "Garantía 3", value: 3 },
-  { label: "Garantía 4", value: 4 },
-  { label: "Personalizada", value: "custom" }
+  {
+    label: "Derechos posesorios",
+    value: "derechos_posesorios"
+  },
+  {
+    label: "Registrado",
+    value: "registrado"
+  }
 ];
 
 export const CaptureLocation = () => {
@@ -26,16 +29,26 @@ export const CaptureLocation = () => {
 
   const { location, loading: gpsLoading, error: gpsError, getCurrentLocation } = useGeolocation();
 
- const [formData, setFormData] = useState({
-  creditCode: "",
-  type: "",
-  numeroReferencia: "",
-  numeroReferenciaCustom: "",
-  observaciones: "",
-  photo: null
-});
+      const [formData, setFormData] = useState({
+        creditCode: "",
+        type: "",
 
-  const [photoPreview, setPhotoPreview] = useState(null);
+        tipoGarantia: "",
+
+        numeroGarantia: "",
+
+        finca: "",
+        folio: "",
+        libro: "",
+
+        referenciasUbicacion: "",
+
+        photo1: null,
+        photo2: null
+      });
+
+  const [photoPreview1, setPhotoPreview1] = useState(null);
+  const [photoPreview2, setPhotoPreview2] = useState(null);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -66,26 +79,34 @@ export const CaptureLocation = () => {
      Manejo de foto
   =============================== */
 
-  const handleFileChange = (e) => {
+      const handleFileChange = (e, photoKey, previewKey) => {
 
-    const file = e.target.files[0];
+        const file = e.target.files[0];
 
-    if (!file) return;
+        if (!file) return;
 
-    setFormData((prev) => ({
-      ...prev,
-      photo: file
-    }));
+        setFormData((prev) => ({
+          ...prev,
+          [photoKey]: file
+        }));
 
-    const reader = new FileReader();
+        const reader = new FileReader();
 
-    reader.onloadend = () => {
-      setPhotoPreview(reader.result);
-    };
+        reader.onloadend = () => {
 
-    reader.readAsDataURL(file);
+          if (previewKey === "preview1") {
+            setPhotoPreview1(reader.result);
+          }
 
-  };
+          if (previewKey === "preview2") {
+            setPhotoPreview2(reader.result);
+          }
+
+        };
+
+        reader.readAsDataURL(file);
+
+      };
 
   /* ===============================
      Capturar GPS
@@ -121,13 +142,22 @@ export const CaptureLocation = () => {
       newErrors.type = "Seleccione el tipo de ubicación";
     }
 
-    if (!formData.photo) {
-      newErrors.photo = "Debe subir una foto de referencia";
+    if (!formData.photo1) {
+      newErrors.photo1 = "Debe subir una foto de referencia";
+    }
+
+    if (!formData.photo2) {
+      newErrors.photo2 = "Debe subir una foto de referencia";
     }
 
     if (!location) {
       newErrors.location = "Debe capturar la ubicación GPS";
     }
+
+    if (!formData.referenciasUbicacion.trim()) {
+        newErrors.referenciasUbicacion =
+          "Las referencias son obligatorias";
+      }
 
     if (location && location.accuracy > MAX_GPS_ACCURACY) {
       newErrors.location = `Precisión GPS baja (${location.accuracy.toFixed(0)}m). Intente nuevamente.`;
@@ -151,28 +181,21 @@ const handleSubmit = async (e) => {
 
   try {
 
-    const numeroFinal =
-      formData.numeroReferencia === "custom"
-        ? formData.numeroReferenciaCustom
-        : formData.numeroReferencia;
 
     const formDataToSend = new FormData();
 
     formDataToSend.append("codigo_credito", formData.creditCode);
     formDataToSend.append("tipo_ubicacion", formData.type);
-    formDataToSend.append("numero_referencia", numeroFinal || 1);
-    formDataToSend.append("observaciones", formData.observaciones || "");
+    formDataToSend.append("tipo_garantia",formData.tipoGarantia || "");
+    formDataToSend.append("numero_garantia", formData.numeroGarantia || "");
+    formDataToSend.append("finca", formData.finca || "");
+    formDataToSend.append("folio",formData.folio || "");
+    formDataToSend.append("libro",formData.libro || "");
+    formDataToSend.append("observaciones",formData.referenciasUbicacion || "");
+    formDataToSend.append("ubicacion",JSON.stringify({latitud: location.latitude,longitud: location.longitude,precision: location.accuracy}));
 
-    formDataToSend.append(
-      "ubicacion",
-      JSON.stringify({
-        latitud: location.latitude,
-        longitud: location.longitude,
-        precision: location.accuracy
-      })
-    );
-
-    formDataToSend.append("foto", formData.photo);
+    formDataToSend.append("foto1", formData.photo1);
+    formDataToSend.append("foto2", formData.photo2);
 
     console.log("=== FORM DATA UBICACION ===");
     for (let pair of formDataToSend.entries()) {
@@ -258,73 +281,198 @@ const handleSubmit = async (e) => {
               placeholder="Seleccione el tipo"
               required
             />
+            {/* =========================
+   TIPO DE GARANTÍA
+========================= */}
 
-              {/* Tipo de Garantía */}
-            {formData.type === "garantia" && (
-              <Select
-                label="Tipo de Garantía"
-                name="numeroReferencia"
-                value={formData.numeroReferencia}
-                onChange={handleChange}
-                options={GARANTIA_OPTIONS}
-                placeholder="Seleccione la garantía"
+{formData.type === "garantia" && (
+
+  <Select
+    label="Tipo de Garantía"
+    name="tipoGarantia"
+    value={formData.tipoGarantia}
+    onChange={handleChange}
+    options={GARANTIA_OPTIONS}
+    placeholder="Seleccione tipo de garantía"
+    error={errors.tipoGarantia}
+  />
+
+)}
+
+{/* =========================
+      DERECHOS POSESORIOS
+    ========================= */}
+
+    {formData.tipoGarantia === "derechos_posesorios" && (
+
+      <Input
+        label="No. Garantía"
+        name="numeroGarantia"
+        value={formData.numeroGarantia}
+        onChange={handleChange}
+        placeholder="HOLA NOSE QUE PONER AQUI"
+        error={errors.numeroGarantia}
+      />
+
+    )}
+
+{/* =========================
+      GARANTÍA REGISTRADA
+    ========================= */}
+
+    {formData.tipoGarantia === "registrado" && (
+
+      <>
+
+        {/* NÚMERO DE GARANTÍA */}
+
+        <Input
+          label="No. Garantía"
+          name="numeroGarantia"
+          value={formData.numeroGarantia}
+          onChange={handleChange}
+          placeholder="Ingrese el número de garantía registrado"
+          error={errors.numeroGarantia}
+        />
+
+        {/* DATOS REGISTRALES */}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+          <Input
+            label="Finca"
+            name="finca"
+            value={formData.finca}
+            onChange={handleChange}
+            placeholder="No."
+            error={errors.finca}
+          />
+
+          <Input
+            label="Folio"
+            name="folio"
+            value={formData.folio}
+            onChange={handleChange}
+            error={errors.folio}
+          />
+
+          <Input
+            label="Libro"
+            name="libro"
+            value={formData.libro}
+            onChange={handleChange}
+            error={errors.libro}
+          />
+
+        </div>
+
+      </>
+
+    )}
+
+    {/* =========================
+          FOTO REFERENCIA 1
+        ========================= */}
+
+        <div className="mb-6">
+
+          <label className="block text-gray-700 font-medium mb-2">
+            Foto de Referencia 1 *
+          </label>
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              handleFileChange(e, "photo1", "preview1")
+            }
+            className="w-full border border-gray-300 rounded-lg px-4 py-3"
+          />
+
+          {errors.photo1 && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.photo1}
+            </p>
+          )}
+
+          {photoPreview1 && (
+
+            <div className="mt-3">
+
+              <img
+                src={photoPreview1}
+                alt="Preview 1"
+                className="w-full max-w-sm rounded-lg border"
               />
-            )}
-
-            {formData.numeroReferencia === "custom" && (
-              <Input
-                label="Número de Garantía"
-                name="numeroReferenciaCustom"
-                value={formData.numeroReferenciaCustom}
-                onChange={handleChange}
-                placeholder="Ej: 5"
-              />
-            )}
-
-            {/* FOTO */}
-
-            <div className="mb-6">
-
-              <label className="block text-gray-700 font-medium mb-2">
-                Foto de Referencia *
-              </label>
-
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="w-full border border-gray-300 rounded-lg px-4 py-3"
-              />
-
-              {errors.photo && (
-                <p className="text-red-500 text-sm mt-1">{errors.photo}</p>
-              )}
-
-              {photoPreview && (
-
-                <div className="mt-3">
-
-                  <img
-                    src={photoPreview}
-                    alt="Preview"
-                    className="w-full max-w-sm rounded-lg border"
-                  />
-
-                </div>
-
-              )}
 
             </div>
 
+          )}
+
+        </div>
+
+{/* =========================
+      FOTO REFERENCIA 2
+    ========================= */}
+
+    <div className="mb-6">
+
+      <label className="block text-gray-700 font-medium mb-2">
+        Foto de Referencia 2 *
+      </label>
+
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) =>
+          handleFileChange(e, "photo2", "preview2")
+        }
+        className="w-full border border-gray-300 rounded-lg px-4 py-3"
+      />
+
+      {errors.photo2 && (
+        <p className="text-red-500 text-sm mt-1">
+          {errors.photo2}
+        </p>
+      )}
+
+      {photoPreview2 && (
+
+        <div className="mt-3">
+
+          <img
+            src={photoPreview2}
+            alt="Preview 2"
+            className="w-full max-w-sm rounded-lg border"
+          />
+
+        </div>
+
+      )}
+
+    </div>
               {/* Observaciones Generales */}
-            <Input
-              label="Observaciones Generales (Opcional)"
-              name="observaciones"
-              value={formData.observaciones}
+           <div className="mb-6">
+
+            <label className="block text-gray-700 font-medium mb-2">
+              Referencias de Ubicación *
+            </label>
+
+            <textarea
+              name="referenciasUbicacion"
+              value={formData.referenciasUbicacion}
               onChange={handleChange}
-              placeholder="Ingrese comentarios adicionales..."
+              placeholder="Ingrese referencias detalladas de la ubicación..."
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 min-h-[120px]"
             />
 
+            {errors.referenciasUbicacion && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.referenciasUbicacion}
+              </p>
+            )}
+
+          </div>
             {/* GPS */}
 
             <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">

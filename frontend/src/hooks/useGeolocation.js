@@ -1,112 +1,155 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 export const useGeolocation = () => {
+
   const [location, setLocation] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-const getCurrentLocation = () => {
+  const getCurrentLocation = () => {
 
-  return new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
 
-    if (!navigator.geolocation) {
-      const msg = "GPS no soportado";
-      setError(msg);
-      reject(new Error(msg));
-      return;
-    }
+      if (!navigator.geolocation) {
 
-    setLoading(true);
-    setError(null);
+        const msg = "GPS no soportado";
 
-    let bestLocation = null;
-    let attempts = 0;
+        setError(msg);
 
-    const watchId = navigator.geolocation.watchPosition(
+        reject(new Error(msg));
 
-      (position) => {
+        return;
 
-        attempts++;
+      }
 
-        const locationData = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-          timestamp: new Date().toISOString()
-        };
+      setLoading(true);
+      setError(null);
 
-        if (!bestLocation || locationData.accuracy < bestLocation.accuracy) {
-          bestLocation = locationData;
-        }
+      let bestLocation = null;
+      let attempts = 0;
+      const MAX_ATTEMPTS = 10;
 
-        // si ya es buena precisión
-        if (locationData.accuracy <= 10000) {
+      const watchId = navigator.geolocation.watchPosition(
+
+        (position) => {
+
+          attempts++;
+
+          const locationData = {
+
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+            timestamp: new Date().toISOString()
+
+          };
+
+          console.log(
+            `Intento ${attempts} → Precisión: ${locationData.accuracy}m`
+          );
+
+          // guardar la mejor ubicación
+          if (
+            !bestLocation ||
+            locationData.accuracy < bestLocation.accuracy
+          ) {
+
+            bestLocation = locationData;
+
+            setLocation(bestLocation);
+
+          }
+
+          // precisión excelente
+          if (locationData.accuracy <= 15) {
+
+            navigator.geolocation.clearWatch(watchId);
+
+            setLoading(false);
+
+            resolve(locationData);
+
+            return;
+
+          }
+
+          // demasiados intentos
+          if (attempts >= MAX_ATTEMPTS) {
+
+            navigator.geolocation.clearWatch(watchId);
+
+            setLoading(false);
+
+            resolve(bestLocation);
+
+          }
+
+        },
+
+        (err) => {
 
           navigator.geolocation.clearWatch(watchId);
 
-          setLocation(locationData);
-        setLoading(false);
+          setError("Error obteniendo GPS");
 
-         resolve(locationData);
+          setLoading(false);
 
+          reject(err);
+
+        },
+
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 20000
         }
 
-      },
+      );
 
-      (err) => {
+      // seguridad máxima
+      setTimeout(() => {
 
         navigator.geolocation.clearWatch(watchId);
 
-        setError("Error obteniendo GPS");
-        setLoading(false);
+        if (bestLocation) {
 
-        reject(err);
+          setLocation(bestLocation);
 
-      },
+          setLoading(false);
 
-      {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 15000
-      }
+          resolve(bestLocation);
 
-    );
+        } else {
 
-    // ⏱️ Seguridad: detener después de 15s o 5 intentos
-    setTimeout(() => {
+          setError("No se pudo obtener ubicación");
 
-      navigator.geolocation.clearWatch(watchId);
+          setLoading(false);
 
-      if (bestLocation) {
+          reject();
 
-        setLocation(bestLocation);
-        setLoading(false);
-        resolve(bestLocation);
+        }
 
-      } else {
+      }, 25000);
 
-        setError("No se pudo obtener ubicación");
-        setLoading(false);
-        reject();
+    });
 
-      }
-
-    }, 10000);
-
-  });
-
-};
+  };
 
   const clearLocation = () => {
+
     setLocation(null);
     setError(null);
+
   };
 
   return {
+
     location,
     loading,
     error,
     getCurrentLocation,
-    clearLocation,
+    clearLocation
+
   };
+
 };

@@ -11,7 +11,6 @@ import { useAuth } from "../hooks/useAuth";
 import { apiClient } from "../services/api";
 
 
-
 export const RegisterPayment = () => {
 
   const [diasAtrasados, setDiasAtrasados] = useState("");
@@ -28,13 +27,13 @@ export const RegisterPayment = () => {
 
   const [formData, setFormData] = useState({
     creditCode: "",
-    paymentType: ""
+    paymentType: "",
+    fechaLimitePago: ""
   });
 
   const [seccion, setSeccion] = useState(null);
 
   const [section3Data, setSection3Data] = useState({
-    fechaLimitePago: "",
     respuestaSolucion: "",
     observacionCobro: ""
   });
@@ -124,6 +123,23 @@ export const RegisterPayment = () => {
     return;
   }
 
+    if (
+    (seccion === 2 || seccion === 3) &&
+    !formData.fechaLimitePago
+  ) {
+
+    setErrors({
+      fecha: "La fecha límite de pago es obligatoria"
+    });
+
+    return;
+  }
+  if (!observacionesGenerales.trim()) {
+    setErrors({
+      observaciones: "Las observaciones generales son obligatorias"
+    });
+    return;
+  }
   setIsSubmitting(true);
 
   try {
@@ -159,21 +175,19 @@ export const RegisterPayment = () => {
       }
     }
 
-    // 🟣 SECCIÓN 3
-    if (seccion === 3) {
+
+   // 📅 FECHA LIMITE DE PAGO
       formDataToSend.append(
         "fecha_limite_pago",
-        section3Data.fechaLimitePago || ""
+        formData.fechaLimitePago || ""
       );
+
+      // 🟣 SECCIÓN 3
+      if (seccion === 3) {
 
       formDataToSend.append(
         "respuesta_solucion",
         section3Data.respuestaSolucion || ""
-      );
-
-      formDataToSend.append(
-        "observacion_cobro",
-        section3Data.observacionCobro || ""
       );
     }
 
@@ -254,6 +268,13 @@ export const RegisterPayment = () => {
                 <h3 className="font-bold mb-3">
                   Evidencia de Cobro
                 </h3>
+                <Input
+                    label="Fecha límite de pago"
+                    type="date"
+                    name="fechaLimitePago"
+                    value={formData.fechaLimitePago}
+                    onChange={handleChange}
+                  />
 
                 <Input
                     label="Días Atrasados"
@@ -300,18 +321,6 @@ export const RegisterPayment = () => {
                   OBSERVACIONES GENERALES (SIEMPRE)
                 ======================== */}
 
-                <div className="mt-4">
-                  <label className="block font-medium">
-                    Observaciones Generales
-                  </label>
-
-                  <textarea
-                    className="w-full p-3 border rounded mt-2"
-                    placeholder="Ingrese observaciones adicionales..."
-                    value={observacionesGenerales}
-                    onChange={(e) => setObservacionesGenerales(e.target.value)}
-                  />
-                </div>
 
               </Card>
 
@@ -328,14 +337,13 @@ export const RegisterPayment = () => {
                 <h3 className="font-bold mb-3">
                 Seguimiento y Observaciones
                 </h3>
-
                 <Input
-                  label="Fecha límite de pago"
-                  type="date"
-                  name="fechaLimitePago"
-                  value={section3Data.fechaLimitePago}
-                  onChange={handleSection3Change}
-                />
+                    label="Fecha límite de pago"
+                    type="date"
+                    name="fechaLimitePago"
+                    value={formData.fechaLimitePago}
+                    onChange={handleChange}
+                  />
 
                 <textarea
                   className="w-full p-3 border rounded mt-3"
@@ -345,17 +353,31 @@ export const RegisterPayment = () => {
                   onChange={handleSection3Change}
                 />
 
-                <textarea
-                  className="w-full p-3 border rounded mt-3"
-                  name="observacionCobro"
-                  placeholder="Observación sobre el cobro"
-                  value={section3Data.observacionCobro}
-                  onChange={handleSection3Change}
-                />
-
               </Card>
 
             )}
+
+            {/* ========================
+                OBSERVACIONES GENERALES
+              ======================== */}
+
+              <Card className="my-4 bg-gray-50">
+
+                <h3 className="font-bold mb-3">
+                  Observaciones Generales
+                </h3>
+
+                <textarea
+                  className="w-full p-3 border rounded-xl mt-2 min-h-[120px]"
+                  placeholder="Ingrese observaciones generales del cobro..."
+                  value={observacionesGenerales}
+                  onChange={(e) =>
+                    setObservacionesGenerales(e.target.value)
+                  }
+                  required
+                />
+
+              </Card>
 
             {/* ========================
                GPS

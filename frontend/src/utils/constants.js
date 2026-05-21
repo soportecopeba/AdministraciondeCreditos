@@ -5,24 +5,38 @@ export const STORAGE_KEYS = {
 };
 
 export const PAYMENT_TYPES = [
-  { value: 1, label: 'Visita del Fiador en la Agencia', seccion: 3 },
-  { value: 2, label: 'Visita del Asociado y Fiador en la Agencia', seccion: 3 },
-  { value: 3, label: '2-3 DIAS DE GRACIA: Llamada recordatoria efectiva', seccion: 3 },
-  { value: 4, label: 'Dia 4: Llamada recordatoria efectiva', seccion: 3 },
-  { value: 5, label: '5-14 DIAS: Notificación al deudor: ASESOR DE CRÉDITOS', seccion: 3 },
-  { value: 6, label: '15-29 DÍAS: Notificación al deudor: ASESOR DE CRÉDITOS', seccion: 2 },
-  { value: 7, label: '30-39 DÍAS: Notificación al deudor: ASESOR DE CRÉDITOS', seccion: 2 },
-  { value: 8, label: ' 40-59 DÍAS: Notificación al deudor y fiador: ASESOR DE CRÉDITO', seccion: 2 },
-  { value: 9, label: '60-79 DÍAS: Notificación al deudor y fiador: ASESOR DE CRÉDITOS Y JEFE DE AGENCIA', seccion: 2 },
-  { value: 10, label: '80-89 DÍAS: Notificación al deudor y fiador: ASESOR DE CRÉDITOS Y JEFE DE AGENCIA', seccion: 2 },
-  { value: 11, label: '90-119 DÍAS: Nota Extra Judicial 1 al deudor y fiador: ASESOR DE CRÉDITOS, JEFE DE AGENCIA Y SUPERVISOR', seccion: 2 },
-  { value: 12, label: '120-149 DÍAS: Nota Extra Judicial 2 al deudor y fiador: ASESOR DE CRÉDITOS, JEFE DE AGENCIA Y SUPERVISOR', seccion: 2 },
-  { value: 13, label: '150-199 DÍAS: Nota Extra Judicial 3 al deudor y fiador: ASESOR DE CRÉDITOS, JEFE DE AGENCIA, SUPERVISOR Y ABOGADO', seccion: 2 },
+  { value: 1, label: 'Visita asociado pagador en la Agencia', seccion: 3 },
+  { value: 2, label: 'Visita Fiador en la Agencia', seccion: 3 },
+  { value: 3, label: 'Visita codeudor en la Agencia ', seccion: 3 },
+  { value: 4, label: 'Visita del Asociado y Fiador en la Agencia', seccion: 3 },
+  { value: 5, label: '2-3 DIAS DE GRACIA: Llamada recordatoria efectiva', seccion: 2 },
+  { value: 6, label: 'Dia 4: Llamada recordatoria efectiva', seccion: 2 },
+  { value: 7, label: '5-14 DIAS: Notificación al deudor: ASESOR DE CRÉDITOS', seccion: 2 },
+  { value: 8, label: '15-29 DÍAS: Notificación al deudor: ASESOR DE CRÉDITOS', seccion: 2 },
+  { value: 9, label: '30-39 DÍAS: Notificación al deudor: ASESOR DE CRÉDITOS', seccion: 2 },
+  { value: 10, label: ' 40-59 DÍAS: Notificación al deudor y fiador: ASESOR DE CRÉDITO', seccion: 2 },
+  { value: 11, label: '60-79 DÍAS: Notificación al deudor y fiador: ASESOR DE CRÉDITOS Y JEFE DE AGENCIA', seccion: 2 },
+  { value: 12, label: '80-89 DÍAS: Notificación al deudor y fiador: ASESOR DE CRÉDITOS Y JEFE DE AGENCIA', seccion: 2 },
+  { value: 13, label: '90-119 DÍAS: Nota Extra Judicial 1 al deudor y fiador: ASESOR DE CRÉDITOS, JEFE DE AGENCIA Y SUPERVISOR', seccion: 2 },
+  { value: 14, label: '120-149 DÍAS: Nota Extra Judicial 2 al deudor y fiador: ASESOR DE CRÉDITOS, JEFE DE AGENCIA Y SUPERVISOR', seccion: 2 },
+  { value: 15, label: '150-199 DÍAS: Nota Extra Judicial 3 al deudor y fiador: ASESOR DE CRÉDITOS, JEFE DE AGENCIA, SUPERVISOR Y ABOGADO', seccion: 2 },
+];
+
+const GARANTIA_OPTIONS = [
+  {
+    label: "Derechos posesorios",
+    value: "derechos_posesorios"
+  },
+  {
+    label: "Registrado",
+    value: "registrado"
+  }
 ];
 
 export const LOCATION_TYPES = [
   { value: 'deudor', label: 'Deudor' },
   { value: 'fiador', label: 'Fiador' },
+  { value: 'codeudor', label: 'Codeudor' },
   { value: 'garantia', label: 'Garantía' },
 ];
 

@@ -6,16 +6,24 @@ const registrarAuditoria = require("../utils/auditoria");
 exports.createUbicacion = async (req, res) => {
 
   console.log("BODY:", req.body);
-  console.log("FILE:", req.file);
+  console.log("FILES:", req.files);
 
   try {
 
-    const {
-      codigo_credito,
-      tipo_ubicacion,
-      numero_referencia,
-      observaciones
-    } = req.body;
+      const {
+        codigo_credito,
+        tipo_ubicacion,
+
+        tipo_garantia,
+        numero_garantia,
+
+        finca,
+        folio,
+        libro,
+
+        observaciones
+
+      } = req.body;
 
     let ubicacion = null;
 
@@ -31,34 +39,60 @@ exports.createUbicacion = async (req, res) => {
 
     }
 
-    const fotoPath = req.file? `/uploads/${req.file.filename}`: null;
+    const foto1Path = req.files?.foto1?.[0]?.filename? `/uploads/${req.files.foto1[0].filename}`: null;
 
+    const foto2Path = req.files?.foto2?.[0]?.filename? `/uploads/${req.files.foto2[0].filename}`: null;
     await pool.query(`
       INSERT INTO ubicaciones_referencia (
+
         codigo_credito,
         usuario_id,
         tipo_ubicacion,
-        numero_referencia,
+
+        tipo_garantia,
+        numero_garantia,
+
+        finca,
+        folio,
+        libro,
+
         latitud,
         longitud,
         precision_valor,
+
         foto_url,
+        foto_url_2,
+
         observaciones,
+
         fecha_registro
+
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
     `, [
+
       codigo_credito,
       req.user.id,
       tipo_ubicacion,
-      numero_referencia || 1,
+
+      tipo_garantia || null,
+      numero_garantia || null,
+
+      finca || null,
+      folio || null,
+      libro || null,
+
       ubicacion?.latitud || null,
       ubicacion?.longitud || null,
       ubicacion?.precision || null,
-      fotoPath,
+
+      foto1Path,
+      foto2Path,
+
       observaciones || null
+
     ]);
-     
+        
    await registrarAuditoria(
 
       req.user.id,

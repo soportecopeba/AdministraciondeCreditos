@@ -21,9 +21,19 @@ exports.createCobro = async (req, res) => {
   const dias_atrasados = body.dias_atrasados;
   const fecha_limite_pago = body.fecha_limite_pago;
   const respuesta_solucion = body.respuesta_solucion;
-  const observacion_cobro = body.observacion_cobro;
 
   const usuario_id = req.user.id;
+
+  /* ===============================
+      VALIDACIONES
+    ================================ */
+
+    if (!observaciones_generales?.trim()) {
+
+      return res.status(400).json({
+        message: "Las observaciones generales son obligatorias"
+      });
+    }
 
   try {
 
@@ -74,16 +84,18 @@ exports.createCobro = async (req, res) => {
         tipo_gestion_id,
         seccion,
         observaciones_generales,
+        fecha_limite_pago,
         fecha_registro
       )
-      VALUES (?, ?, ?, ?, ?, NOW())
+      VALUES (?, ?, ?, ?, ?, ?, NOW())
       `,
       [
         credito_id,
         usuario_id,
         tipo_gestion_id,
         seccion,
-        observaciones_generales
+        observaciones_generales,
+        fecha_limite_pago || null
       ]
     );
 
@@ -186,16 +198,14 @@ exports.createCobro = async (req, res) => {
         INSERT INTO seguimiento_cobro (
           cobro_id,
           fecha_limite_pago,
-          respuesta_solucion,
-          observacion_cobro
+          respuesta_solucion
         )
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?)
         `,
         [
           cobro_id,
           fecha_limite_pago || null,
-          respuesta_solucion || null,
-          observacion_cobro || null
+          respuesta_solucion || null
         ]
       );
     }
