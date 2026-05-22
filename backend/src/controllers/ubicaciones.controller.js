@@ -5,9 +5,6 @@ const registrarAuditoria = require("../utils/auditoria");
 // =========================
 exports.createUbicacion = async (req, res) => {
 
-  console.log("BODY:", req.body);
-  console.log("FILES:", req.files);
-
   try {
 
       const {

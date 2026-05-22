@@ -363,10 +363,10 @@ export const Dashboard = () => {
                   <div className="mb-8">
 
                     <img
-                      src="/src/assets/logo.png"
-                      alt="COPEBA"
-                      className="w-32"
-                    />
+                        src={logo}
+                        alt="COPEBA"
+                        className="w-72 object-contain"
+                      />
 
                   </div>
 

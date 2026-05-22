@@ -290,9 +290,6 @@ export const CaptureLocation = () => {
         formData.photo2
       );
 
-      console.log(
-        "=== FORM DATA UBICACION ==="
-      );
 
       for (
         let pair of formDataToSend.entries()

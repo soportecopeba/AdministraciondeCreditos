@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
 
 export const ProtectedRoute = ({ children }) => {
 
@@ -8,5 +9,48 @@ export const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
-  return children;
+  try {
+
+    const decoded = jwtDecode(token);
+
+    const now =
+      Date.now() / 1000;
+
+    if (decoded.exp < now) {
+
+      localStorage.removeItem("token");
+
+      localStorage.removeItem("user");
+
+      return (
+        <Navigate
+          to="/login"
+          replace
+        />
+      );
+
+    }
+
+    return children;
+
+  } catch (error) {
+
+    console.error(
+      "JWT inválido:",
+      error
+    );
+
+    localStorage.removeItem("token");
+
+    localStorage.removeItem("user");
+
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
+
+  }
+
 };
