@@ -21,6 +21,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+import logo from "../assets/logo.png";
 // ===============================
 // DASHBOARD
 // ===============================
@@ -104,7 +105,7 @@ export const Dashboard = () => {
       icon: <DollarSign size={28} />,
 
       color:
-        "from-blue-500 to-blue-700",
+        "from-blue-700 to-blue-800",
 
       buttonText: "Comenzar ahora",
 
@@ -120,7 +121,7 @@ export const Dashboard = () => {
       icon: <MapPin size={28} />,
 
       color:
-        "from-green-500 to-green-700",
+        "from-green-700 to-green-800",
 
       buttonText: "Comenzar ahora",
 
@@ -136,7 +137,7 @@ export const Dashboard = () => {
       icon: <FileText size={28} />,
 
       color:
-        "from-blue-400 to-purple-600",
+        "from-blue-500 to-blue-500",
 
       buttonText: "Ver documentos",
 
@@ -152,7 +153,7 @@ export const Dashboard = () => {
       icon: <Clock3 size={28} />,
 
       color:
-        "from-fuchsia-400 to-purple-600",
+        "from-purple-800 to-purple-800",
 
       buttonText: "Ver historial",
 
@@ -189,11 +190,11 @@ export const Dashboard = () => {
 
         {/* LOGO */}
         <div className="mb-8">
-          <img
-            src="/src/assets/logo.png"
-            alt="COPEBA"
-            className="w-28"
-          />
+           <img
+              src={logo}
+              alt="COPEBA"
+              className="w-72 object-contain"
+            />
 
         </div>
 

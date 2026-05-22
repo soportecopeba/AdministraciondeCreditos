@@ -246,6 +246,7 @@ exports.getCobros = async (req, res) => {
         c.id,
         cr.codigo_credito,
         tg.descripcion AS gestion,
+        c.observaciones_generales,
         COALESCE(u.username, 'Sin usuario') AS username,
         c.fecha_registro,
         COALESCE(ub.latitud, 0) AS latitud,

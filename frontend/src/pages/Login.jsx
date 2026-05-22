@@ -116,11 +116,11 @@ export const Login = () => {
         <div className="text-center mb-8 relative z-10">
 
           <h1 className="text-2xl font-bold text-[#0B2250]">
-            Sistema de Cobros
+            Administración de Créditos 
           </h1>
 
           <p className="text-gray-600 mt-2 text-lg">
-            Cooperativa COPEBA R.L.
+        
           </p>
 
         </div>
