@@ -1,19 +1,39 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-const handleUnauthorized = (response) => {
+const handleUnauthorized = async (
+  response
+) => {
 
   if (response.status === 401) {
 
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.removeItem(
+      "token"
+    );
 
-    if (window.location.pathname !== "/login") {
+    localStorage.removeItem(
+      "user"
+    );
 
-      window.location.href = "/login";
+    if (
+      window.location.pathname !==
+      "/login"
+    ) {
+
+      sessionStorage.setItem(
+        "session_expired",
+        "true"
+      );
+
+      window.location.href =
+        "/login";
 
     }
 
+    return true;
+
   }
+
+  return false;
 
 };
 
@@ -30,7 +50,12 @@ export const apiClient = {
       }
     });
 
-    handleUnauthorized(response);
+    const unauthorized =
+      await handleUnauthorized(
+        response
+      );
+
+    if (unauthorized) return;
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);

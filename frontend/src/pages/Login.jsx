@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { validateLoginForm } from "../utils/validators";
 import { apiClient } from "../services/api";
@@ -27,6 +27,26 @@ export const Login = () => {
   const [errors, setErrors] = useState({});
   const [loginError, setLoginError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sessionExpired,setSessionExpired] = useState(false);
+
+  useEffect(() => {
+
+  const expired =
+    sessionStorage.getItem(
+      "session_expired"
+    );
+
+  if (expired) {
+
+    setSessionExpired(true);
+
+    sessionStorage.removeItem(
+      "session_expired"
+    );
+
+  }
+
+}, []);
 
   const handleChange = (e) => {
 
@@ -222,6 +242,94 @@ export const Login = () => {
           </button>
 
         </form>
+
+        {sessionExpired && (
+
+          <div className="
+            fixed inset-0
+            bg-black/40
+            z-50
+            flex
+            items-center
+            justify-center
+            p-4
+          ">
+
+            <div className="
+              bg-white
+              rounded-3xl
+              shadow-2xl
+              max-w-sm
+              w-full
+              p-8
+              text-center
+            ">
+
+              <div className="
+                w-20 h-20
+                rounded-full
+                bg-red-100
+                mx-auto
+                flex
+                items-center
+                justify-center
+                mb-5
+              ">
+
+                <span className="text-4xl">
+
+                  ⚠️
+
+                </span>
+
+              </div>
+
+              <h3 className="
+                text-2xl
+                font-bold
+                text-slate-800
+              ">
+
+                Sesión Expirada
+
+              </h3>
+
+              <p className="
+                text-slate-500
+                mt-3
+              ">
+
+                Su sesión terminó.
+
+                Vuelva a iniciar sesión
+                nuevamente.
+
+              </p>
+
+              <button
+                onClick={() =>
+                  setSessionExpired(false)
+                }
+                className="
+                  mt-6
+                  bg-red-600
+                  hover:bg-red-700
+                  text-white
+                  px-6 py-3
+                  rounded-2xl
+                  font-semibold
+                "
+              >
+
+                Entendido
+
+              </button>
+
+            </div>
+
+          </div>
+
+)}
 
         {/* Footer */}
         <div className="flex justify-between items-center mt-8 text-sm text-green-800 relative z-10">

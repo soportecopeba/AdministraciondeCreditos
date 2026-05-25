@@ -41,6 +41,7 @@ export const CaptureLocation = () => {
   const [formData, setFormData] = useState({
     creditCode: "",
     type: "",
+    nombrePersona:"",
 
     tipoGarantia: "",
 
@@ -65,29 +66,85 @@ export const CaptureLocation = () => {
 
   const [showSuccess, setShowSuccess] = useState(false);
 
+  const getPersonaLabel = () => {
+
+  switch(formData.type){
+
+    case "deudor":
+      return "Nombre del Deudor";
+
+    case "codeudor":
+      return "Nombre del Codeudor";
+
+    case "fiador":
+      return "Nombre del Fiador";
+
+    case "garantia":
+      return "Nombre del Dueño de la Garantía";
+
+    default:
+      return "Nombre";
+
+  }
+
+};
+
   /* ===============================
      Manejo de inputs
   =============================== */
 
-  const handleChange = (e) => {
+const handleChange = (e) => {
 
-    const { name, value } = e.target;
+  const { name,value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value
-    }));
+  if(name==="type"){
 
-    if (errors[name]) {
+    if(value!=="garantia"){
 
-      setErrors((prev) => ({
+      setFormData(prev=>({
+
         ...prev,
-        [name]: ""
+
+        type:value,
+
+        tipoGarantia:"",
+
+        finca:"",
+
+        folio:"",
+
+        libro:""
+
       }));
+
+      return;
 
     }
 
-  };
+  }
+
+  setFormData(prev=>({
+
+    ...prev,
+
+    [name]:value
+
+  }));
+
+
+  if(errors[name]){
+
+    setErrors(prev=>({
+
+      ...prev,
+
+      [name]:""
+
+    }));
+
+  }
+
+};
 
   /* ===============================
      Manejo de foto
@@ -157,10 +214,25 @@ export const CaptureLocation = () => {
 
     if (!formData.creditCode) {
 
-      newErrors.creditCode =
-        "El código del crédito es requerido";
+        newErrors.creditCode =
+          "El código del crédito es requerido";
 
-    }
+      }
+
+      const creditRegex =
+      /^\d{9}-\d{1,2}-\d{1}$/;
+
+      if (
+        formData.creditCode &&
+        !creditRegex.test(
+          formData.creditCode
+        )
+      ) {
+
+        newErrors.creditCode =
+          "Formato válido: 100003353-99-2 o 100003353-5-1";
+
+      }
 
     if (!formData.type) {
 
@@ -168,6 +240,13 @@ export const CaptureLocation = () => {
         "Seleccione el tipo de ubicación";
 
     }
+
+    if (!formData.nombrePersona.trim()) {
+
+        newErrors.nombrePersona =
+          "Debe ingresar el nombre.";
+
+      }
 
     if (!formData.photo1) {
 
@@ -239,6 +318,11 @@ export const CaptureLocation = () => {
       formDataToSend.append(
         "tipo_ubicacion",
         formData.type
+      );
+      
+      formDataToSend.append(
+        "nombre_persona",
+        formData.nombrePersona
       );
 
       formDataToSend.append(
@@ -326,7 +410,12 @@ export const CaptureLocation = () => {
       );
 
       setErrors({
-        api: "No fue posible guardar la ubicación."
+
+        api:
+          error.response?.data?.message ||
+
+          "No fue posible guardar la ubicación."
+
       });
 
     }
@@ -409,7 +498,8 @@ export const CaptureLocation = () => {
                     name="creditCode"
                     value={formData.creditCode}
                     onChange={handleChange}
-                    placeholder="1000003353-99-1"
+                    placeholder="100003353-99-9"
+                    maxLength={13}
                     error={errors.creditCode}
                     required
                   />
@@ -424,7 +514,17 @@ export const CaptureLocation = () => {
                     placeholder="Seleccione el tipo"
                     required
                   />
-                  
+
+                  <Input
+                    label={`${getPersonaLabel()} *`}
+                    name="nombrePersona"
+                    value={formData.nombrePersona}
+                    onChange={handleChange}
+                    placeholder={`Ingrese ${getPersonaLabel().toLowerCase()}`}
+                    error={errors.nombrePersona}
+                    required
+                  />
+                                    
                    {formData.type === "garantia" && (
 
                     <Select
@@ -439,21 +539,14 @@ export const CaptureLocation = () => {
 
                   )}
 
-                  {(formData.tipoGarantia ===
-                    "derechos_posesorios" ||
-                    formData.tipoGarantia ===
-                      "registrado") && (
-
-                    <Input
-                      label="No. Garantía"
-                      name="numeroGarantia"
-                      value={formData.numeroGarantia}
-                      onChange={handleChange}
-                      placeholder="Ingrese número"
-                      error={errors.numeroGarantia}
-                    />
-
-                  )}
+                  <Input
+                    label="No. Garantía"
+                    name="numeroGarantia"
+                    value={formData.numeroGarantia}
+                    onChange={handleChange}
+                    placeholder="Ingrese número"
+                    error={errors.numeroGarantia}
+                  />
 
                 </div>
 
@@ -911,16 +1004,79 @@ export const CaptureLocation = () => {
 
           </form>
 
-          {showSuccess && (
+            {showSuccess && (
 
-            <div className="mt-6 p-4 bg-green-100 border border-green-300 rounded-2xl text-green-700">
+              <div className="
+                fixed inset-0
+                bg-black/40
+                z-50
+                flex
+                items-center
+                justify-center
+                p-4
+              ">
 
-              Ubicación registrada correctamente.
+                <div className="
+                  bg-white
+                  rounded-3xl
+                  shadow-2xl
+                  max-w-sm
+                  w-full
+                  p-8
+                  text-center
+                ">
 
-            </div>
+                  <div className="
+                    w-20 h-20
+                    rounded-full
+                    bg-green-100
+                    mx-auto
+                    flex
+                    items-center
+                    justify-center
+                    mb-5
+                  ">
 
-          )}
+                    <span className="text-4xl">
+                      📍
+                    </span>
 
+                  </div>
+
+                  <h3 className="
+                    text-2xl
+                    font-bold
+                    text-slate-800
+                  ">
+
+                    Ubicación registrada
+
+                  </h3>
+
+                  <p className="
+                    text-slate-500
+                    mt-3
+                  ">
+
+                    La ubicación fue guardada correctamente.
+
+                  </p>
+
+                  <p className="
+                    text-green-600
+                    font-semibold
+                    mt-5
+                  ">
+
+                    Redirigiendo al historial...
+
+                  </p>
+
+                </div>
+
+              </div>
+
+            )}
         </Card>
 
       </div>

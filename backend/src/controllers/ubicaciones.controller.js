@@ -8,8 +8,11 @@ exports.createUbicacion = async (req, res) => {
   try {
 
       const {
+        
         codigo_credito,
+        
         tipo_ubicacion,
+        nombre_persona,
 
         tipo_garantia,
         numero_garantia,
@@ -21,6 +24,31 @@ exports.createUbicacion = async (req, res) => {
         observaciones
 
       } = req.body;
+
+            const creditRegex =/^\d{9}-\d{1,2}-\d{1}$/;
+
+              if (
+                !creditRegex.test(
+                  codigo_credito
+                )
+              ) {
+
+                return res.status(400).json({
+                  message:
+                    "Formato inválido de crédito. Ej: 100003353-99-9"
+                });
+
+              }
+
+              if (!nombre_persona?.trim()) {
+
+                  return res.status(400).json({
+                    message:
+                      "El nombre es obligatorio"
+                  });
+
+                }
+      
 
     let ubicacion = null;
 
@@ -45,6 +73,7 @@ exports.createUbicacion = async (req, res) => {
         codigo_credito,
         usuario_id,
         tipo_ubicacion,
+        nombre_persona,
 
         tipo_garantia,
         numero_garantia,
@@ -65,13 +94,13 @@ exports.createUbicacion = async (req, res) => {
         fecha_registro
 
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
     `, [
 
       codigo_credito,
       req.user.id,
       tipo_ubicacion,
-
+      nombre_persona,
       tipo_garantia || null,
       numero_garantia || null,
 

@@ -252,7 +252,7 @@ export const History = () => {
 
             {/* TABS */}
 
-            <div className="flex gap-3 mt-8 overflow-x-auto pb-2">
+            <div className="flex gap-2 w-full mt-6 lg:mt-8">
 
               <button
                 onClick={() => setActiveTab("cobros")}
@@ -335,176 +335,458 @@ export const History = () => {
             </div>
 
           )}
+                  {/* =========================
+                        MÓVIL
+                  ========================= */}
 
-          {/* =========================
-              MÓVIL
-          ========================= */}
+                  <div className="md:hidden px-3 py-4 space-y-4">
 
-          <div className="md:hidden p-4 space-y-4">
+                  {/* COBROS */}
 
-            {activeTab === "cobros" &&
-              filteredRecords.map((item) => (
+                  {activeTab === "cobros" &&
 
-                <div
+                  filteredRecords.map((item)=>(
+
+                  <div
                   key={item.id}
-                  className="bg-white border border-gray-100 rounded-3xl p-4 shadow-sm"
-                >
+                  className="
+                  bg-white
+                  rounded-3xl
+                  border border-slate-200
+                  p-4
+                  shadow-sm
+                  w-full
+                  "
+                  >
+
+                  {/* HEADER */}
 
                   <div className="flex items-start justify-between gap-3">
 
-                    <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
 
-                      <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-xl">
-                        💰
-                      </div>
+                  <div className="
+                  w-12 h-12
+                  rounded-2xl
+                  bg-blue-100
+                  flex items-center justify-center
+                  shrink-0
+                  ">
 
-                      <div>
-
-                        <h3 className="font-bold text-slate-800 text-sm">
-                          {item.codigo_credito}
-                        </h3>
-
-                        <p className="text-xs text-slate-500 mt-1">
-                          {item.gestion}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                    <button
-                      className="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center"
-                      onClick={() =>
-                        window.open(
-                          `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
-                          "_blank"
-                        )
-                      }
-                    >
-                      →
-                    </button>
+                  💰
 
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 mt-4 text-sm">
+                  <div className="min-w-0 flex-1">
 
-                    <div className="bg-slate-50 rounded-2xl p-3">
-                      <p className="text-slate-400 text-xs">
-                        Usuario
-                      </p>
+                  <h3 className="
+                  font-bold
+                  text-slate-800
+                  text-sm
+                  truncate
+                  ">
 
-                      <p className="font-semibold mt-1">
-                        {item.username}
-                      </p>
-                    </div>
+                  {item.codigo_credito}
 
-                    <div className="bg-slate-50 rounded-2xl p-3">
-                      <p className="text-slate-400 text-xs">
-                        Fecha
-                      </p>
+                  </h3>
 
-                      <p className="font-semibold mt-1 text-xs">
-                        {item.fecha_registro
-                          ? new Date(
-                              item.fecha_registro
-                            ).toLocaleString()
-                          : "Sin fecha"}
-                      </p>
-                    </div>
+                  <p className="
+                  text-xs
+                  text-slate-500
+                  mt-1
+                  line-clamp-2
+                  ">
+
+                  {item.gestion}
+
+                  </p>
 
                   </div>
 
-                </div>
+                  </div>
 
-              ))}
+                  <button
+                  onClick={()=>
+                  window.open(
+                  `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
+                  "_blank"
+                  )
+                  }
+                  className="
+                  w-10 h-10
+                  rounded-2xl
+                  bg-blue-50
+                  text-blue-600
+                  flex items-center justify-center
+                  shrink-0
+                  shadow-sm
+                  "
+                  >
 
-            {activeTab === "ubicaciones" &&
-              filteredUbicaciones.map((item) => (
+                  <MapPin size={18} />
 
-                <div
-                  key={item.id}
-                  className="bg-white border border-gray-100 rounded-3xl p-4 shadow-sm"
-                >
-
-                  <div className="flex items-start justify-between gap-3">
-
-                    <div className="flex items-start gap-3">
-
-                      <div className="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center text-xl">
-                        📍
-                      </div>
-
-                      <div>
-
-                        <h3 className="font-bold text-slate-800 text-sm">
-                          {item.codigo_credito}
-                        </h3>
-
-                        <p className="text-xs text-slate-500 mt-1">
-                          {item.tipo_ubicacion}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                    <button
-                      className="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center"
-                      onClick={() =>
-                        window.open(
-                          `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
-                          "_blank"
-                        )
-                      }
-                    >
-                      →
-                    </button>
+                  </button>
 
                   </div>
 
-                  {item.foto_url && (
+                  {/* OBSERVACIONES */}
 
-                    <img
-                      src={`${BACKEND_URL}${item.foto_url}`}
-                      alt="Evidencia"
-                      className="w-full h-40 object-cover rounded-2xl mt-4 border"
-                    />
+                  <div className="
+                  mt-4
+                  bg-slate-50
+                  rounded-2xl
+                  p-3
+                  ">
+
+                  <p className="
+                  text-[11px]
+                  uppercase
+                  tracking-wide
+                  text-slate-400
+                  font-semibold
+                  ">
+
+                  Observaciones
+
+                  </p>
+
+                  <p className="
+                  text-sm
+                  text-slate-700
+                  mt-2
+                  leading-relaxed
+                  ">
+
+                  {item.observaciones_generales ||
+                  "Sin observaciones"}
+
+                  </p>
+
+                  </div>
+
+                  {/* FECHA LIMITE */}
+
+                  <div className="
+                  mt-3
+                  bg-emerald-50
+                  border border-emerald-100
+                  rounded-2xl
+                  p-3
+                  ">
+
+                  <p className="
+                  text-xs
+                  text-emerald-600
+                  font-semibold
+                  ">
+
+                  Fecha límite de pago
+
+                  </p>
+
+                  <p className="
+                  text-sm
+                  font-bold
+                  text-emerald-800
+                  mt-1
+                  ">
+
+                  {item.fecha_limite_pago
+                  ? new Date(
+                  item.fecha_limite_pago
+                  ).toLocaleDateString()
+                  : "Sin fecha límite"}
+
+                  </p>
+
+                  </div>
+
+                  {/* DOCUMENTO */}
+
+                  {item.documento_url && (
+
+                  <img
+                  src={`${BACKEND_URL}${item.documento_url}`}
+                  alt="Documento"
+
+                  className="
+                  w-full
+                  h-32
+                  object-cover
+                  rounded-2xl
+                  mt-4
+                  border
+                  cursor-pointer
+                  "
+
+                  onClick={()=>
+                  window.open(
+                  `${BACKEND_URL}${item.documento_url}`,
+                  "_blank"
+                  )
+                  }
+                  />
 
                   )}
 
-                  <div className="grid grid-cols-2 gap-3 mt-4 text-sm">
+                  {/* INFO GRID */}
 
-                    <div className="bg-slate-50 rounded-2xl p-3">
-                      <p className="text-slate-400 text-xs">
-                        Usuario
-                      </p>
+                  <div className="
+                  grid
+                  grid-cols-2
+                  gap-3
+                  mt-4
+                  text-xs
+                  ">
 
-                      <p className="font-semibold mt-1">
-                        {item.username}
-                      </p>
-                    </div>
+                  <div className="
+                  bg-slate-50
+                  rounded-2xl
+                  p-3
+                  ">
 
-                    <div className="bg-slate-50 rounded-2xl p-3">
-                      <p className="text-slate-400 text-xs">
-                        Fecha
-                      </p>
+                  <p className="text-slate-400">
+                  Usuario
+                  </p>
 
-                      <p className="font-semibold mt-1 text-xs">
-                        {item.fecha_registro
-                          ? new Date(
-                              item.fecha_registro
-                            ).toLocaleString()
-                          : "Sin fecha"}
-                      </p>
-                    </div>
+                  <p className="
+                  font-semibold
+                  mt-1
+                  truncate
+                  ">
+
+                  {item.username}
+
+                  </p>
 
                   </div>
 
-                </div>
+                  <div className="
+                  bg-slate-50
+                  rounded-2xl
+                  p-3
+                  ">
 
-              ))}
+                  <p className="text-slate-400">
+                  Fecha registro
+                  </p>
 
-          </div>
+                  <p className="
+                  font-semibold
+                  mt-1
+                  text-[11px]
+                  leading-tight
+                  ">
+
+                  {item.fecha_registro
+                  ? new Date(
+                  item.fecha_registro
+                  ).toLocaleString()
+                  : "Sin fecha"}
+
+                  </p>
+
+                  </div>
+
+                  </div>
+
+                  </div>
+
+                  ))}
+
+                  {/* UBICACIONES */}
+
+                  {activeTab==="ubicaciones" &&
+
+                  filteredUbicaciones.map((item)=>(
+
+                  <div
+                  key={item.id}
+                  className="
+                  bg-white
+                  rounded-3xl
+                  border border-slate-200
+                  p-4
+                  shadow-sm
+                  w-full
+                  "
+                  >
+
+                  <div className="flex items-start justify-between gap-3">
+
+                  <div className="flex items-start gap-3 flex-1">
+
+                  <div className="
+                  w-12 h-12
+                  rounded-2xl
+                  bg-green-100
+                  flex items-center justify-center
+                  ">
+
+                  📍
+
+                  </div>
+
+                  <div className="min-w-0">
+
+                  <h3 className="
+                  font-bold
+                  text-sm
+                  truncate
+                  ">
+
+                  {item.codigo_credito}
+
+                  </h3>
+
+                  <p className="
+                  text-xs
+                  text-slate-500
+                  mt-1
+                  ">
+
+                  {item.tipo_ubicacion}
+
+                  </p>
+
+                  </div>
+
+                  </div>
+
+                  <button
+                  onClick={()=>
+                  window.open(
+                  `https://maps.google.com/?q=${item.latitud},${item.longitud}`,
+                  "_blank"
+                  )
+                  }
+                  className="
+                  w-10 h-10
+                  rounded-2xl
+                  bg-green-50
+                  text-green-600
+                  flex items-center justify-center
+                  "
+                  >
+
+                  <MapPin size={18} />
+
+                  </button>
+
+                  </div>
+
+                  {/* OBS */}
+
+                  <div className="
+                  mt-4
+                  bg-slate-50
+                  rounded-2xl
+                  p-3
+                  ">
+
+                  <p className="
+                  text-[11px]
+                  uppercase
+                  tracking-wide
+                  text-slate-400
+                  font-semibold
+                  ">
+
+                  Observaciones
+
+                  </p>
+
+                  <p className="
+                  text-sm
+                  text-slate-700
+                  mt-2
+                  ">
+
+                  {item.observaciones ||
+                  "Sin observaciones"}
+
+                  </p>
+
+                  </div>
+
+                  {/* FOTO */}
+
+                  {item.foto_url && (
+
+                  <img
+                  src={`${BACKEND_URL}${item.foto_url}`}
+                  alt="Evidencia"
+
+                  className="
+                  w-full
+                  h-32
+                  object-cover
+                  rounded-2xl
+                  mt-4
+                  border
+                  "
+                  />
+
+                  )}
+
+                  <div className="
+                  grid
+                  grid-cols-2
+                  gap-3
+                  mt-4
+                  text-xs
+                  ">
+
+                  <div className="
+                  bg-slate-50
+                  rounded-2xl
+                  p-3
+                  ">
+
+                  <p className="text-slate-400">
+                  Usuario
+                  </p>
+
+                  <p className="font-semibold mt-1">
+                  {item.username}
+                  </p>
+
+                  </div>
+
+                  <div className="
+                  bg-slate-50
+                  rounded-2xl
+                  p-3
+                  ">
+
+                  <p className="text-slate-400">
+                  Fecha
+                  </p>
+
+                  <p className="
+                  font-semibold
+                  mt-1
+                  text-[11px]
+                  leading-tight
+                  ">
+
+                  {item.fecha_registro
+                  ? new Date(
+                  item.fecha_registro
+                  ).toLocaleString()
+                  : "Sin fecha"}
+
+                  </p>
+
+                  </div>
+
+                  </div>
+
+                  </div>
+
+                  ))}
+
+                  </div>
 
           {/* =========================
               PC COBROS
@@ -535,6 +817,14 @@ export const History = () => {
                       </th>
 
                       <th className="text-left p-5 font-semibold">
+                      Fecha límite
+                      </th>
+
+                      <th className="text-left p-5 font-semibold">
+                      Documento
+                      </th>
+
+                      <th className="text-left p-5 font-semibold">
                         Usuario
                       </th>
 
@@ -547,6 +837,7 @@ export const History = () => {
                       </th>
 
                     </tr>
+                    
 
                   </thead>
 
@@ -602,6 +893,57 @@ export const History = () => {
                               </p>
 
                             </td>
+
+                            {/* FECHA LIMITE */}
+
+                              <td className="p-5 text-sm text-slate-600">
+
+                                {item.fecha_limite_pago
+                                  ? new Date(
+                                      item.fecha_limite_pago
+                                    ).toLocaleDateString()
+
+                                  : "—"}
+
+                              </td>
+                              {/* DOCUMENTO */}
+
+                                <td className="p-5">
+
+                                  {item.documento_url ? (
+
+                                    <img
+                                      src={`${BACKEND_URL}${item.documento_url}`}
+                                      alt="Documento"
+
+                                      className="
+                                      w-20
+                                      h-20
+                                      object-cover
+                                      rounded-2xl
+                                      border
+                                      cursor-pointer
+                                      hover:scale-105
+                                      transition-all
+                                      "
+
+                                      onClick={() =>
+                                        window.open(
+                                          `${BACKEND_URL}${item.documento_url}`,
+                                          "_blank"
+                                        )
+                                      }
+                                    />
+
+                                  ) : (
+
+                                    <span className="text-slate-400 text-sm">
+                                      Sin documento
+                                    </span>
+
+                                  )}
+
+                                </td>
 
                             {/* USUARIO */}
 

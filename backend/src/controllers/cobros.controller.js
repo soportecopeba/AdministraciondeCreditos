@@ -16,6 +16,24 @@ exports.createCobro = async (req, res) => {
   const body = req.body || {};
 
   const codigo_credito = body.codigo_credito;
+  
+  const creditRegex =
+  /^\d{9}-\d{1,2}-\d{1}$/;
+
+if (
+  !creditRegex.test(
+    codigo_credito
+  )
+) {
+
+  return res.status(400).json({
+    message:
+      "Formato inválido de crédito. Ej: 100003353-99-9"
+  });
+
+}
+
+
   const tipo_gestion_id = body.tipo_gestion_id;
   const observaciones_generales = body.observaciones_generales;
   const dias_atrasados = body.dias_atrasados;
@@ -70,7 +88,23 @@ exports.createCobro = async (req, res) => {
       [tipo_gestion_id]
     );
 
-    const seccion = tipoRows[0]?.seccion;
+  if (!tipoRows.length) {
+
+  return res.status(400).json({
+    message:"Tipo de gestión inválido"
+  });
+
+}
+
+const seccion = tipoRows[0].seccion;
+
+if (!seccion) {
+
+  return res.status(400).json({
+    message:"La gestión seleccionada no tiene sección configurada"
+  });
+
+}
 
     /* ===============================
        INSERTAR COBRO
@@ -243,19 +277,44 @@ exports.getCobros = async (req, res) => {
 
     const [rows] = await pool.query(`
       SELECT
-        c.id,
-        cr.codigo_credito,
-        tg.descripcion AS gestion,
-        c.observaciones_generales,
-        COALESCE(u.username, 'Sin usuario') AS username,
-        c.fecha_registro,
-        COALESCE(ub.latitud, 0) AS latitud,
-        COALESCE(ub.longitud, 0) AS longitud
+          c.id,
+
+          cr.codigo_credito,
+
+          tg.descripcion AS gestion,
+
+          c.observaciones_generales,
+
+          c.fecha_limite_pago,
+
+          COALESCE(u.username,'Sin usuario') AS username,
+
+          c.fecha_registro,
+
+          COALESCE(ub.latitud,0) AS latitud,
+
+          COALESCE(ub.longitud,0) AS longitud,
+
+          ev.archivo_url AS documento_url
+
       FROM cobros c
-      LEFT JOIN creditos cr ON cr.id = c.credito_id
-      LEFT JOIN tipo_gestion tg ON tg.id = c.tipo_gestion_id
-      LEFT JOIN usuarios u ON u.id = c.usuario_id
-      LEFT JOIN ubicaciones ub ON ub.cobro_id = c.id
+
+      LEFT JOIN creditos cr
+      ON cr.id = c.credito_id
+
+      LEFT JOIN tipo_gestion tg
+      ON tg.id = c.tipo_gestion_id
+
+      LEFT JOIN usuarios u
+      ON u.id = c.usuario_id
+
+      LEFT JOIN ubicaciones ub
+      ON ub.cobro_id = c.id
+
+      LEFT JOIN evidencias ev
+      ON ev.cobro_id = c.id
+      AND ev.tipo='documento'
+
       ORDER BY c.fecha_registro DESC
     `);
 

@@ -40,6 +40,7 @@ export const RegisterPayment = () => {
   const [errors, setErrors] = useState({});
   const [observacionesGenerales, setObservacionesGenerales] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] =useState(false);
 
   // PREVIEWS
   const [documentoPreview, setDocumentoPreview] = useState(null);
@@ -134,6 +135,24 @@ export const RegisterPayment = () => {
   const handleSubmit = async (e) => {
 
     e.preventDefault();
+
+      const creditRegex =
+        /^\d{9}-\d{1,2}-\d{1}$/;
+
+      if (
+        !creditRegex.test(
+          formData.creditCode
+        )
+      ) {
+
+        setErrors({
+          creditCode:
+            "Formato inválido. Ej: 100003353-99-9"
+        });
+
+        return;
+
+      }
 
     if (!formData.creditCode) {
       setErrors({ creditCode: "Código del crédito requerido" });
@@ -250,10 +269,18 @@ export const RegisterPayment = () => {
           }
         }
       );
+        console.log(
+          "COBRO GUARDADO:",
+          response
+        );
 
-      console.log("COBRO GUARDADO:", response);
+        setShowSuccess(true);
 
-      navigate("/history");
+        setTimeout(() => {
+
+          navigate("/history");
+
+        }, 2000);
 
     } catch (error) {
 
@@ -339,13 +366,16 @@ export const RegisterPayment = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <Input
-                  label="Código del Crédito"
-                  name="creditCode"
-                  value={formData.creditCode}
-                  onChange={handleChange}
-                  required
-                />
+                  <Input
+                    label="Código del Crédito"
+                    name="creditCode"
+                    value={formData.creditCode}
+                    onChange={handleChange}
+                    placeholder="100003353-99-9"
+                    maxLength={13}
+                    error={errors.creditCode}
+                    required
+                  />
 
                 <Select
                   label="Gestión de Cobranza"
@@ -364,216 +394,369 @@ export const RegisterPayment = () => {
 
             {seccion === 2 && (
 
-              <Card className="my-6 border border-green-100 bg-green-50/30 rounded-3xl p-5">
+            <Card className="my-6 border border-green-100 bg-green-50/30 rounded-3xl p-5">
 
                 <div className="flex items-center gap-3 mb-5">
 
-                  <div className="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center">
-                    <span className="text-2xl">📅</span>
-                  </div>
+                    <div className="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center">
 
-                  <h3 className="text-xl font-bold text-green-700">
-                    Evidencia de Cobro
-                  </h3>
-
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                  <Input
-                    label="Fecha límite de pago"
-                    type="date"
-                    name="fechaLimitePago"
-                    value={formData.fechaLimitePago}
-                    onChange={handleChange}
-                  />
-
-                  <Input
-                    label="Días Atrasados"
-                    name="diasAtrasados"
-                    value={diasAtrasados}
-                    onChange={(e) =>
-                      setDiasAtrasados(e.target.value)
-                    }
-                  />
-
-                </div>
-
-                {/* UPLOADS COMPACTOS */}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
-
-                    {/* DOCUMENTO */}
-
-                    <div>
-
-                      <label className="block text-sm font-semibold text-slate-700 mb-3">
-                        Foto del Documento de Cobro
-                      </label>
-
-                      {!documentoPreview ? (
-
-                        <label className="border-2 border-dashed border-slate-300 rounded-2xl bg-white h-[180px] flex flex-col items-center justify-center text-center cursor-pointer hover:border-green-500 transition-all relative">
-
-                          <div className="text-4xl mb-2">
-                            📄
-                          </div>
-
-                          <p className="font-semibold text-slate-700 text-lg">
-                            Subir archivo
-                          </p>
-
-                          <p className="text-sm text-slate-400 mt-1">
-                            JPG, PNG, PDF
-                          </p>
-
-                          <input
-                            type="file"
-                            className="hidden"
-                            onChange={(e) => {
-
-                              const file = e.target.files[0];
-
-                                  setFormData((prev) => {
-
-                                    return {
-                                      ...prev,
-                                      documento: file
-                                    };
-
-                                  });
-
-                              handleFilePreview(
-                                file,
-                                "documento"
-                              );
-
-                            }}
-                          />
-
-                        </label>
-
-                      ) : (
-
-                        <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
-
-                          <img
-                            src={documentoPreview}
-                            alt="Documento"
-                            className="w-full h-[180px] object-cover"
-                          />
-
-                          <button
-                            type="button"
-                            onClick={() => {
-
-                              setDocumentoPreview(null);
-
-                              setFormData(prev => ({
-                                ...prev,
-                                documento: null
-                              }));
-
-                            }}
-                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg hover:bg-red-600"
-                          >
-                            ✕
-                          </button>
-
-                        </div>
-
-                      )}
+                        <span className="text-2xl">
+                            📸
+                        </span>
 
                     </div>
 
-                    {/* PERSONAS */}
+                    <h3 className="text-xl font-bold text-green-700">
+                        Evidencia de Cobro
+                    </h3>
 
-                    <div>
+                </div>
 
-                      <label className="block text-sm font-semibold text-slate-700 mb-3">
-                        Foto Personas Encontradas
-                      </label>
+                {/* FECHA + DIAS */}
 
-                      {!personasPreview ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
 
-                        <label className="border-2 border-dashed border-slate-300 rounded-2xl bg-white h-[180px] flex flex-col items-center justify-center text-center cursor-pointer hover:border-green-500 transition-all">
+                    <Input
+                        label="Fecha límite de pago"
+                        type="date"
+                        name="fechaLimitePago"
+                        value={formData.fechaLimitePago}
+                        onChange={handleChange}
+                    />
 
-                          <div className="text-4xl mb-2">
-                            👤
-                          </div>
+                    <Input
+                        label="Días Atrasados"
+                        name="diasAtrasados"
+                        value={diasAtrasados}
+                        onChange={(e)=>
+                            setDiasAtrasados(
+                                e.target.value
+                            )
+                        }
+                    />
 
-                          <p className="font-semibold text-slate-700 text-lg">
-                            Subir archivo
-                          </p>
+                </div>
 
-                          <p className="text-sm text-slate-400 mt-1">
-                            JPG, PNG, PDF
-                          </p>
+            {/* EVIDENCIA FOTOGRÁFICA */}
 
-                          <input
-                            type="file"
-                            className="hidden"
-                            onChange={(e) => {
+            <div className="mt-6">
 
-                              const file = e.target.files[0];
+              <div className="flex items-center gap-3 mb-5">
 
-                              setFormData((prev) => {
-                                return {
-                                  ...prev,
-                                  personas: file
-                                };
+                <div className="
+                  w-12 h-12
+                  rounded-2xl
+                  bg-green-100
+                  flex
+                  items-center
+                  justify-center
+                ">
 
-                              });
+                  <span className="text-2xl">
+                    📸
+                  </span>
 
-                              handleFilePreview(
-                                file,
-                                "personas"
-                              );
+                </div>
 
-                            }}
-                          />
+                <h3 className="
+                  text-xl
+                  font-bold
+                  text-green-700
+                ">
 
-                        </label>
+                  Evidencia Fotográfica
 
-                      ) : (
+                </h3>
 
-                        <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+              </div>
 
-                          <img
-                            src={personasPreview}
-                            alt="Personas"
-                            className="w-full h-[180px] object-cover"
-                          />
+              <div className="
+                grid
+                grid-cols-2
+                gap-4
+              ">
 
-                          <button
-                            type="button"
-                            onClick={() => {
+                {/* DOCUMENTO */}
 
-                              setPersonasPreview(null);
+                <div>
 
-                              setFormData(prev => ({
-                                ...prev,
-                                personas: null
-                              }));
+                  <label className="
+                    block
+                    text-sm
+                    font-semibold
+                    text-slate-700
+                    mb-3
+                  ">
 
-                            }}
-                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg hover:bg-red-600"
-                          >
-                            ✕
-                          </button>
+                  Foto Documento de Cobro
 
-                        </div>
+                  </label>
 
-                      )}
+                  {!documentoPreview && (
+
+                    <label className="
+                      border-2
+                      border-dashed
+                      border-slate-300
+                      rounded-2xl
+                      bg-white
+                      p-4
+                      flex
+                      flex-col
+                      items-center
+                      justify-center
+                      text-center
+                      cursor-pointer
+                      hover:border-green-500
+                      transition-all
+                      min-h-[140px]
+                    ">
+
+                      <div className="text-4xl mb-2">
+                        📄
+                      </div>
+
+                      <p className="
+                        font-semibold
+                        text-slate-700
+                        text-sm
+                      ">
+
+                        Subir archivo
+
+                      </p>
+
+                      <p className="
+                        text-xs
+                        text-slate-400
+                        mt-1
+                      ">
+
+                        JPG, PNG, PDF
+
+                      </p>
+
+                      <input
+                        type="file"
+                        className="hidden"
+                        onChange={(e)=>{
+
+                          const file =
+                            e.target.files[0];
+
+                          setFormData(prev=>({
+
+                            ...prev,
+
+                            documento:file
+
+                          }));
+
+                          handleFilePreview(
+                            file,
+                            "documento"
+                          );
+
+                        }}
+                      />
+
+                    </label>
+
+                  )}
+
+                  {documentoPreview && (
+
+                    <div className="mt-2">
+
+                      <img
+                        src={documentoPreview}
+                        alt="Documento"
+                        className="
+                          w-full
+                          h-[180px]
+                          object-cover
+                          rounded-2xl
+                          border
+                        "
+                      />
+
+                      <button
+                        type="button"
+                        className="
+                          text-green-600
+                          text-sm
+                          mt-2
+                          font-medium
+                        "
+                        onClick={()=>{
+
+                          setDocumentoPreview(null);
+
+                          setFormData(prev=>({
+
+                            ...prev,
+
+                            documento:null
+
+                          }));
+
+                        }}
+                      >
+
+                        Cambiar archivo
+
+                      </button>
 
                     </div>
 
-                  </div>
+                  )}
 
-              </Card>
+                </div>
+
+                {/* PERSONAS */}
+
+                <div>
+
+                  <label className="
+                    block
+                    text-sm
+                    font-semibold
+                    text-slate-700
+                    mb-3
+                  ">
+
+                    Foto Personas Encontradas
+
+                  </label>
+
+                  {!personasPreview && (
+
+                    <label className="
+                      border-2
+                      border-dashed
+                      border-slate-300
+                      rounded-2xl
+                      bg-white
+                      p-4
+                      flex
+                      flex-col
+                      items-center
+                      justify-center
+                      text-center
+                      cursor-pointer
+                      hover:border-green-500
+                      transition-all
+                      min-h-[140px]
+                    ">
+
+                      <div className="text-4xl mb-2">
+                        👤
+                      </div>
+
+                      <p className="
+                        font-semibold
+                        text-slate-700
+                        text-sm
+                      ">
+
+                        Subir archivo
+
+                      </p>
+
+                      <p className="
+                        text-xs
+                        text-slate-400
+                        mt-1
+                      ">
+
+                        JPG, PNG,PDF
+
+                      </p>
+
+                      <input
+                        type="file"
+                        className="hidden"
+                        onChange={(e)=>{
+
+                          const file =
+                            e.target.files[0];
+
+                          setFormData(prev=>({
+
+                            ...prev,
+
+                            personas:file
+
+                          }));
+
+                          handleFilePreview(
+                            file,
+                            "personas"
+                          );
+
+                        }}
+                      />
+
+                    </label>
+
+                  )}
+
+                  {personasPreview && (
+
+                    <div className="mt-2">
+
+                      <img
+                        src={personasPreview}
+                        alt="Personas"
+                        className="
+                          w-full
+                          h-[180px]
+                          object-cover
+                          rounded-2xl
+                          border
+                        "
+                      />
+
+                      <button
+                        type="button"
+                        className="
+                          text-green-600
+                          text-sm
+                          mt-2
+                          font-medium
+                        "
+                        onClick={()=>{
+
+                          setPersonasPreview(null);
+
+                          setFormData(prev=>({
+
+                            ...prev,
+
+                            personas:null
+
+                          }));
+
+                        }}
+                      >
+
+                        Cambiar archivo
+
+                      </button>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              </div>
+
+            </div>
+
+            </Card>
 
             )}
-
             {/* SECCION 3 */}
 
             {seccion === 3 && (
@@ -716,6 +899,65 @@ export const RegisterPayment = () => {
             </div>
 
           </form>
+          {showSuccess && (
+
+            <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 ">
+
+              <div className="
+                bg-white
+                rounded-3xl
+                shadow-2xl
+                max-w-sm
+                w-full
+                p-8
+                text-center
+              ">
+
+                <div className="
+                  w-20 h-20
+                  rounded-full
+                  bg-green-100
+                  mx-auto
+                  flex
+                  items-center
+                  justify-center
+                  mb-5
+                ">
+
+                  <span className="text-4xl">
+                    ✅
+                  </span>
+
+                </div>
+
+                <h3 className="
+                  text-2xl
+                  font-bold
+                  text-slate-800
+                ">
+                  Cobro registrado
+                </h3>
+
+                <p className="
+                  text-slate-500
+                  mt-3
+                ">
+                  El cobro se guardó correctamente.
+                </p>
+
+                <p className="
+                  text-green-600
+                  font-semibold
+                  mt-5
+                ">
+                  Redirigiendo al historial...
+                </p>
+
+              </div>
+
+            </div>
+
+          )}
 
         </Card>
 
