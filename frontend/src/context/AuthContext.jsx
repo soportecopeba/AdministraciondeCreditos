@@ -15,6 +15,8 @@ export const AuthProvider = ({ children }) => {
             STORAGE_KEYS.USER
           );
 
+          
+
         const token =
           localStorage.getItem("token");
 

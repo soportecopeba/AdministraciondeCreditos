@@ -7,6 +7,7 @@ import { RegisterPayment } from './pages/RegisterPayment';
 import { CaptureLocation } from './pages/CaptureLocation';
 import { Manuals } from './pages/Manuals';
 import { History } from './pages/History';
+import { Documentos } from "./pages/Documentos";
 
 function App() {
   return (
@@ -56,6 +57,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <History />
+              </ProtectedRoute>
+            }
+          />
+          
+          <Route
+            path="/documentos"
+            element={
+              <ProtectedRoute>
+                <Documentos />
               </ProtectedRoute>
             }
           />

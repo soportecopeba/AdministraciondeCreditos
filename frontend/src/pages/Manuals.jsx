@@ -81,7 +81,9 @@ export const Manuals = () => {
 
             <div className="flex-1">
 
+
               <div className="mb-8">
+                <div className="mb-8">
 
                 <h2 className="text-3xl font-black text-gray-900">
                   Manuales y Documentos
@@ -90,6 +92,18 @@ export const Manuals = () => {
                 <p className="text-gray-500 mt-2 text-base">
                   Acceda a los manuales y documentos oficiales de la cooperativa
                 </p>
+                              <div className="mt-8">
+
+                <Button
+                  onClick={() => navigate("/dashboard")}
+                  variant="outline"
+                  fullWidth
+                >
+                  Volver al Panel
+                </Button>
+
+              </div>
+                </div>
 
               </div>
 

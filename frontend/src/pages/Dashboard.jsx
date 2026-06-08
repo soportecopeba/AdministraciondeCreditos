@@ -160,6 +160,22 @@ export const Dashboard = () => {
       action: () => navigate("/history"),
     },
 
+        {
+      title: "Carta de Consenmiento",
+
+      description:
+        "Generar documentos",
+
+      icon: <FileText size={28} />,
+
+      color:
+        "from-sky-700 to-sky-500",
+
+      buttonText: "Comenzar ahora",
+
+      action: () => navigate("/documentos"),
+    },
+
   ];
 
   // ===============================

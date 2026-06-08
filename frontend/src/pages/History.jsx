@@ -220,7 +220,7 @@ export const History = () => {
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
 
-        <Card className="rounded-3xl border border-white/50 shadow-2xl bg-white/90 backdrop-blur overflow-hidden">
+        <Card className="rounded-3xl border border-/50 shadow-2xl bg-white/90 backdrop-blur overflow-hidden">
 
           {/* HEADER */}
 
@@ -796,7 +796,7 @@ export const History = () => {
 
             <div className="hidden md:block p-8">
 
-              <div className="overflow-hidden rounded-3xl border border-gray-100">
+              <div className="overflow-hidden -3xl border border-gray-100">
 
                 <table className="w-full">
 
