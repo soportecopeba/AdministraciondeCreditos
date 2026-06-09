@@ -6,6 +6,9 @@ import { Input } from "../components/Input";
 
 import { apiClient } from "../services/api";
 
+const BACKEND_URL =
+  import.meta.env.VITE_API_BASE_URL?.replace("/api", "");
+
 export const Documentos = () => {
 
   /*
